@@ -28,7 +28,7 @@ try {
 <body>
 <a class="skip-link" href="#main" data-t="skip">Skip to main content</a>
 <div class="app">
-  <aside class="app-sidebar"><nav class="sidebar-groups" id="sidebar" aria-label="Site pages"></nav></aside>
+  <aside class="app-sidebar"><nav class="sidebar-groups" id="sidebar" data-label-t="site"></nav></aside>
   <div class="app-main">
     <header class="topbar">
       <a class="brand" href="#/"><img src="img/icon-64.png" width="26" height="26" alt=""><span>Kurogane</span></a>
@@ -55,8 +55,14 @@ try {
       </p>
     </footer>
   </div>
-  <nav class="bottom-nav" id="bottom" aria-label="Site pages"></nav>
+  <nav class="bottom-nav" id="bottom" data-label-t="site"></nav>
 </div>
-<dialog id="viewer"><button type="button" class="round" id="viewer-close"></button><div class="viewer-scroll"><img alt=""></div></dialog>
+<dialog id="viewer" aria-labelledby="viewer-name">
+  <div class="viewer-scroll"><img alt=""></div>
+  <p id="viewer-name"></p>
+  <button type="button" class="round flip is-back" data-step="-1" data-label-t="previous"><span class="i" data-i="chevron-left"></span></button>
+  <button type="button" class="round flip is-on" data-step="1" data-label-t="next"><span class="i" data-i="chevron-right"></span></button>
+  <button type="button" class="round is-close" data-label-t="close"><span class="i" data-i="close"></span></button>
+</dialog>
 </body>
 </html>

@@ -1,24 +1,26 @@
 import { ICONS } from "./icons.js";
-import { PAGES, TEXT } from "./text.js";
-import { loadRelease, release, visitorSystem } from "./release.js";
+import { NEWS, SCREENS, TEXT } from "./text.js";
+import { latest, loadReleases, release, REPO_URL, visitorSystem } from "./release.js";
 
 const root = document.documentElement;
 const main = document.getElementById("main");
 const viewer = document.getElementById("viewer");
 const system = visitorSystem();
 const SYSTEMS = ["windows", "android", "linux"];
-/** The site's own pages: address, name, icon. */
-const SITE = [["", "overview", "play"], ["pages", "pages", "queue"], ["icon", "icon", "refresh"], ["get", "get", "download"]];
-/** Which picture of a page to show: the computer's or the phone's. */
+/** The site's pages: address, name, icon. */
+const SITE = [["", "home", "home"], ["screens", "screens", "compass"], ["get", "get", "download"]];
+const GITHUB = [["", "code", "people"], ["/blob/main/CHANGELOG.md", "changes", "refresh"], ["/releases", "releases", "history"], ["/issues", "issues", "lyrics"]];
+/** Whose pictures the Screenshots page shows: the computer's or the phone's. */
 let shown = matchMedia("(max-width: 860px)").matches ? "phone" : "pc";
 let mark = "";
 
 const t = (key) => TEXT[root.lang][key] ?? key;
-const words = (page) => page[root.lang];
 const icon = (name, size = 18) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${ICONS[name]}</svg>`;
 const megabytes = (size) => `${(size / 1e6).toFixed(size < 1e7 ? 1 : 0)} ${t("mb")}`;
 const route = () => location.hash.replace(/^#\/?/, "");
 const filesOf = (name) => release.files.filter((file) => file.system === name);
+const notesOf = (version) => `${REPO_URL}/releases/tag/v${version}`;
+const day = (date) => `<time datetime="${date.slice(0, 10)}">${new Intl.DateTimeFormat(root.lang === "ar" ? "ar-u-nu-latn" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(date))}</time>`;
 function save(key, value) {
   try {
     localStorage.setItem(key, value);
@@ -29,49 +31,49 @@ function save(key, value) {
 
 /* ------------------------------------------------------------ pieces */
 
-function picture(page, kind) {
-  const light = page.id === "home" && kind === "pc" && root.dataset.theme === "light" ? "-light" : "";
-  const name = `img/${kind === "pc" ? "d" : "p"}-${page.id}${light}`;
-  const [width, height, less] = kind === "pc" ? [2880, 1800, 1440] : [1236, 2676, 618];
-  return { full: `${name}.webp`, small: `${name}-small.webp`, width, height, less };
-}
-
-function shot(page, kind, sizes, eager = false) {
-  const { full, small, width, height, less } = picture(page, kind);
-  const label = `${words(page)[0]} (${t(kind === "pc" ? "computer" : "phone")})`;
-  return `<button type="button" class="${kind === "pc" ? "shot" : "phone"}" data-full="${full}" data-label="${label}" aria-label="${t("enlarge")} ${label}">
-    <img src="${small}" srcset="${small} ${less}w, ${full} ${width}w" sizes="${sizes}" width="${width}" height="${height}" alt="" decoding="async" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>
+/** A picture of the app that opens in full size. */
+function shot({ id, [root.lang]: [name] }, kind, sizes) {
+  const [prefix, width, height, less] = kind === "pc" ? ["d", 2880, 1800, 1440] : ["p", 1236, 2676, 618];
+  const file = `img/${prefix}-${id}`;
+  return `<button type="button" class="${kind === "pc" ? "shot" : "phone"}" data-full="${file}.webp" data-label="${name}" aria-label="${t("enlarge")} ${name}">
+    <img src="${file}-small.webp" srcset="${file}-small.webp ${less}w, ${file}.webp ${width}w" sizes="${sizes}" width="${width}" height="${height}" alt="" decoding="async" loading="lazy">
   </button>`;
 }
 
-function card(page) {
-  const badge = page.group === "Settings" ? "" : `<span class="badge">${t(`group${page.group}`)}</span>`;
-  return `<a class="card${page.phone ? "" : " wide"}" href="#/${page.id}">
-    <img src="${picture(page, page.phone ? "phone" : "pc").small}" alt="" loading="lazy" decoding="async">
-    <span class="caption">${badge}<b>${words(page)[0]}</b></span>
-  </a>`;
-}
-
-const heading = (title, extra = "") => `<div class="page-head"><h1 tabindex="-1">${title}</h1>${extra}</div>`;
-
-const iconStage = () => `<div class="icon-stage">
-    <div class="icon-tile">
-      <img src="img/icon.png" width="512" height="512" alt="${t("iconNow")}">
-      <div class="sizes" aria-hidden="true">${[72, 48, 32, 22].map((size) => `<img src="img/icon.png" width="${size}" height="${size}" alt="">`).join("")}</div>
-    </div>
-    <div class="icon-tile">
-      <div class="mark" role="img" aria-label="${t("iconDraw")}">${mark}</div>
-      <button type="button" class="button" id="replay">${icon("refresh", 16)}${t("replay")}</button>
-    </div>
-  </div>`;
+const sectionHead = (title, action = "") => `<div class="section-head"><h2>${title}</h2>${action}</div>`;
 
 const menu = () => SYSTEMS.map((name) => `<p>${t(name)}</p>${filesOf(name).map(({ url, kind, size }) =>
   `<a role="menuitem" href="${url}"><span>${t(kind)}</span><small>${megabytes(size)}</small></a>`).join("")}`).join("<hr>");
 
-/* ------------------------------------------------------------- views */
+function news() {
+  const item = ({ version, date, picture, [root.lang]: [title, text] }, lead) => `<a class="story${lead ? " is-lead" : ""}" href="${notesOf(version)}">
+      <span class="thumb"><img src="img/${picture}" alt="" decoding="async" loading="lazy"></span>
+      <span class="story-copy"><h3>${title}</h3><p>${text}</p>${day(date)}</span>
+    </a>`;
+  const [first, ...others] = NEWS;
+  return `<section class="block">${sectionHead(t("news"))}
+    <div class="news">${item(first, true)}<div class="news-side">${others.slice(0, 3).map((one) => item(one)).join("")}
+      <a class="button more" href="${REPO_URL}/blob/main/CHANGELOG.md">${t("moreNews")}</a></div></div>
+  </section>`;
+}
 
-function overview() {
+function releases() {
+  const backs = ["d-watch", "d-favorites", "d-music", "d-browse"];
+  return `<section class="block">${sectionHead(t("latest"))}
+    <div class="releases">${latest.map(({ version, date }, at) => `<a class="story" href="${notesOf(version)}">
+      <span class="thumb is-version"><img src="img/${backs[at % backs.length]}-small.webp" alt="" decoding="async" loading="lazy"><b aria-hidden="true">${version}</b></span>
+      <span class="story-copy"><h3>${t("version")} ${version}${at ? "" : `<span class="pick">${t("newest")}</span>`}</h3>${day(date)}</span>
+    </a>`).join("")}</div>
+    <a class="button more" href="${REPO_URL}/releases">${t("viewAll")}</a>
+  </section>`;
+}
+
+/* ------------------------------------------------------------- pages */
+
+function homePage() {
   const [file] = filesOf(system);
+  const [home] = SCREENS[0][1];
+  const onComputer = root.dataset.theme === "light" ? { ...home, id: "home-light" } : home;
   return `<section class="spotlight">
       <div class="spotlight-art" aria-hidden="true"><img src="img/banner.webp" alt=""></div>
       <img class="spotlight-icon" src="img/icon.png" width="512" height="512" alt="">
@@ -86,88 +88,74 @@ function overview() {
         </div>
       </div>
     </section>
-    <section aria-labelledby="pages-title">
-      <div class="rail-head"><h2 id="pages-title">${t("pages")}</h2>
-        <div class="rail-controls"><a href="#/pages">${t("seeAll")}</a>
-          <button type="button" class="round flip" data-rail="-1" aria-label="${t("previous")}">${icon("chevron-left", 16)}</button>
-          <button type="button" class="round flip" data-rail="1" aria-label="${t("next")}">${icon("chevron-right", 16)}</button>
+    ${news()}
+    ${releases()}
+    <section class="block">${sectionHead(t("look"), `<a class="button small" href="#/screens">${t("allScreens")}</a>`)}
+      <div class="duo">${shot(onComputer, "pc", "(max-width: 860px) 92vw, 1150px")}${shot(home, "phone", "(max-width: 860px) 25vw, 270px")}</div>
+    </section>
+    <section class="block">${sectionHead(t("iconNow"))}
+      <div class="icon-stage">
+        <div class="icon-tile">
+          <img src="img/icon.png" width="512" height="512" alt="${t("iconNow")}">
+          <div class="sizes" aria-hidden="true">${[72, 48, 32, 22].map((size) => `<img src="img/icon.png" width="${size}" height="${size}" alt="">`).join("")}</div>
+        </div>
+        <div class="icon-tile">
+          <div class="mark" role="img" aria-label="${t("iconDraw")}">${mark}</div>
+          <button type="button" class="button" id="replay">${icon("refresh", 16)}${t("replay")}</button>
         </div>
       </div>
-      <div class="rail">${PAGES.map(card).join("")}</div>
-    </section>
-    <section class="block"><h2>${t("look")}</h2>
-      <div class="duo">${shot(PAGES[0], "pc", "(max-width: 860px) 92vw, 1150px")}${shot(PAGES[0], "phone", "(max-width: 860px) 25vw, 270px")}</div>
-    </section>
-    <section class="block"><h2>${t("iconNow")}</h2>${iconStage()}</section>`;
+    </section>`;
 }
 
-function appPage(page) {
-  const [title, lead, details] = words(page);
-  const kind = page.phone ? shown : "pc";
-  const at = PAGES.indexOf(page);
-  const before = PAGES[at - 1];
-  const after = PAGES[at + 1];
-  const tab = (name) => `<button type="button" data-kind="${name}" aria-pressed="${name === kind}">${t(name === "pc" ? "computer" : "phone")}</button>`;
-  return `${heading(title, page.phone ? `<div class="tabs" role="group" aria-label="${t("kind")}">${tab("pc")}${tab("phone")}</div>` : "")}
-    <p class="lead">${lead}</p>
-    <div class="stage">${kind === "pc" ? shot(page, "pc", "(max-width: 860px) 94vw, 1270px", true) : `<div class="phones">${shot(page, "phone", "330px", true)}</div>`}</div>
-    <section class="block"><h2>${t("inside")}</h2>
-      <div class="rows">${details.map(([name, what, how]) => `<div class="row">${icon(name, 22)}<div class="row-copy"><b>${what}</b><span>${how}</span></div></div>`).join("")}</div>
-    </section>
-    <nav class="pager" aria-label="${t("pages")}">
-      ${before ? `<a class="button flip" href="#/${before.id}">${icon("chevron-left", 15)}${words(before)[0]}</a>` : "<span></span>"}
-      ${after ? `<a class="button flip" href="#/${after.id}">${words(after)[0]}${icon("chevron-right", 15)}</a>` : "<span></span>"}
-    </nav>`;
+function screensPage() {
+  const tab = (name) => `<button type="button" data-kind="${name}" aria-pressed="${name === shown}">${t(name === "pc" ? "computer" : "phone")}</button>`;
+  const sizes = shown === "pc" ? "(max-width: 860px) 94vw, 620px" : "(max-width: 860px) 44vw, 250px";
+  return `<div class="page-head"><h1 tabindex="-1">${t("screens")}</h1><div class="tabs" role="group" aria-label="${t("kind")}">${tab("pc")}${tab("phone")}</div></div>
+    <p class="lead">${t("screensLead")}</p>
+    ${SCREENS.map(([group, all]) => [group, all.filter(({ phone }) => phone || shown === "pc")]).filter(([, list]) => list.length).map(([group, list]) => `<section class="block">${sectionHead(t(group))}
+      <div class="gallery is-${shown}">${list.map((one) => `<figure>${shot(one, shown, sizes)}<figcaption><b>${one[root.lang][0]}</b><span>${one[root.lang][1]}</span></figcaption></figure>`).join("")}</div>
+    </section>`).join("")}`;
 }
 
 function getPage() {
-  const order = [...SYSTEMS].sort((a, b) => (b === system) - (a === system));
-  const main = order.map((name) => {
+  const order = [...SYSTEMS].sort((a, b) => (b === system) - (a === system)).filter((name) => filesOf(name).length);
+  const platform = (name) => {
     const [file] = filesOf(name);
-    if (!file) return "";
     const yours = name === system;
     return `<section class="platform${yours ? " is-yours" : ""}">
       <h2>${t(name)}${yours ? `<span class="pick">${t("yours")}</span>` : ""}</h2>
       <p>${t(`${name}Text`)}</p>
       <a class="button primary" href="${file.url}">${icon("download", 16)}${t("download")} · ${megabytes(file.size)}</a>
     </section>`;
-  });
-  const all = order.map((name) => `<section class="block"><h2>${t(name)}</h2><div class="rows">${filesOf(name).map((file, at) => `<div class="row">
+  };
+  const row = (file, at) => `<div class="row">
       <div class="row-copy"><b>${t(file.kind)}${at ? "" : `<span class="pick">${t("getMain")}</span>`}</b><span><code>${file.name}</code></span></div>
       <a class="button small" href="${file.url}" aria-label="${t("download")} ${file.name}">${icon("download", 15)}${megabytes(file.size)}</a>
-    </div>`).join("")}</div></section>`);
-  return `${heading(t("get"), `<span class="badge">${t("version")} ${release.version}</span>`)}
+    </div>`;
+  return `<div class="page-head"><h1 tabindex="-1">${t("get")}</h1><span class="badge">${t("version")} ${release.version}</span></div>
     <p class="lead">${t(system === "apple" ? "appleNote" : "getLead")}</p>
-    <div class="platforms">${main.join("")}</div>
-    ${all.join("")}
+    <div class="platforms">${order.map(platform).join("")}</div>
+    ${order.map((name) => `<section class="block">${sectionHead(t(name))}<div class="rows">${filesOf(name).map(row).join("")}</div></section>`).join("")}
     <section class="block"><div class="rows"><div class="row">
       <div class="row-copy"><b>${t("apple")}</b><span>${t("appleText")}</span></div>
-      <a class="button small" href="https://github.com/PanDuroDev/Kurogane/releases/tag/v0.8.1">${t("appleGo")}</a>
+      <a class="button small" href="${notesOf("0.8.1")}">${t("appleGo")}</a>
     </div></div></section>`;
 }
 
-const siteViews = {
-  "": overview,
-  pages: () => `${heading(t("pages"), `<span class="badge">${PAGES.length}</span>`)}<p class="lead">${t("pagesLead")}</p><div class="grid">${PAGES.map(card).join("")}</div>`,
-  icon: () => `${heading(t("icon"))}<p class="lead">${t("iconLead")}</p>${iconStage()}`,
-  get: getPage,
-};
+const PAGES = { "": homePage, screens: screensPage, get: getPage };
 
 /* ------------------------------------------------------------- shell */
 
-function drawShell(at, page) {
-  const link = (href, label, name, current) => `<a class="sidebar-link" href="#/${href}"${current ? ' aria-current="page"' : ""}>${icon(name)}<span>${label}</span></a>`;
-  const group = (label, links) => `<div class="sidebar-group">${label && `<p>${label}</p>`}${links.join("")}</div>`;
-  const pages = (name) => PAGES.filter((one) => one.group === name).map((one) => link(one.id, words(one)[0], one.icon, one === page));
-  document.getElementById("sidebar").innerHTML = group(t("groupSite"), SITE.map(([href, key, name]) => link(href, t(key), name, href === at)))
-    + group(t("groupDiscover"), pages("Discover")) + group(t("groupLibrary"), pages("Library")) + group("", pages("Settings"));
-  document.getElementById("bottom").innerHTML = SITE.map(([href, key, name]) => {
-    const current = href === at ? ' aria-current="page"' : page && href === "pages" ? ' aria-current="true"' : "";
-    return `<a href="#/${href}"${current}>${icon(name, 22)}<span>${t(key)}</span></a>`;
-  }).join("");
+function drawShell(at) {
+  const site = (size, kind) => SITE.map(([href, key, name]) =>
+    `<a${kind} href="#/${href}"${href === at ? ' aria-current="page"' : ""}>${icon(name, size)}<span>${t(key)}</span></a>`).join("");
+  document.getElementById("sidebar").innerHTML = `<div class="sidebar-group"><p>Kurogane</p>${site(18, ' class="sidebar-link"')}</div>
+    <div class="sidebar-group"><p>${t("onGitHub")}</p>${GITHUB.map(([path, key, name]) => `<a class="sidebar-link" href="${REPO_URL}${path}">${icon(name)}<span>${t(key)}</span></a>`).join("")}</div>`;
+  document.getElementById("bottom").innerHTML = site(22, "");
 
   for (const node of document.querySelectorAll("[data-t]")) node.textContent = t(node.dataset.t);
   for (const node of document.querySelectorAll("[data-i]")) node.innerHTML = icon(node.dataset.i, 15);
+  for (const node of document.querySelectorAll("[data-label-t]")) node.setAttribute("aria-label", t(node.dataset.labelT));
 
   const dark = root.dataset.theme !== "light";
   const theme = document.getElementById("theme");
@@ -175,25 +163,18 @@ function drawShell(at, page) {
   theme.title = t(dark ? "toLight" : "toDark");
   theme.setAttribute("aria-label", theme.title);
   document.querySelector('meta[name="theme-color"]').content = dark ? "#1c1c1e" : "#f5f5f7";
-  const other = root.lang === "ar" ? ["en", "EN", "English"] : ["ar", "ع", "العربية"];
   const lang = document.getElementById("lang");
-  [lang.lang, lang.textContent, lang.title] = other;
-  lang.setAttribute("aria-label", other[2]);
-  const close = document.getElementById("viewer-close");
-  close.innerHTML = icon("close", 20);
-  close.setAttribute("aria-label", t("close"));
+  [lang.lang, lang.textContent, lang.title] = root.lang === "ar" ? ["en", "EN", "English"] : ["ar", "ع", "العربية"];
+  lang.setAttribute("aria-label", lang.title);
 }
 
 function draw() {
-  const address = route();
-  const page = PAGES.find(({ id }) => id === address);
-  const at = page || address in siteViews ? address : "";
-  main.innerHTML = page ? appPage(page) : siteViews[at]();
-  const name = page ? words(page)[0] : at && t(at);
-  document.title = name ? `${name} · Kurogane` : root.lang === "ar" ? "Kurogane: أنمي وأفلام وموسيقى في تطبيق واحد" : "Kurogane: anime, movies, series and music in one app";
-  drawShell(at, page);
+  const at = route() in PAGES ? route() : "";
+  main.innerHTML = PAGES[at]();
+  document.title = at ? `${t(at)} · Kurogane`
+    : root.lang === "ar" ? "Kurogane: أنمي وأفلام وموسيقى في تطبيق واحد" : "Kurogane: anime, movies, series and music in one app";
+  drawShell(at);
   watchMark();
-  watchRail();
 }
 
 /** Draws the mark when it comes into view, and again on request. */
@@ -213,25 +194,32 @@ function watchMark() {
   }, { threshold: 0.5 }).observe(node);
 }
 
-function watchRail() {
-  const rail = main.querySelector(".rail");
-  if (!rail) return;
-  const [back, on] = main.querySelectorAll("[data-rail]");
-  const update = () => {
-    const at = Math.abs(rail.scrollLeft);
-    back.disabled = at < 8;
-    on.disabled = at > rail.scrollWidth - rail.clientWidth - 8;
-  };
-  rail.addEventListener("scroll", update, { passive: true });
-  new ResizeObserver(update).observe(rail);
+/* ------------------------------------------------- full-size pictures */
+
+let pictures = [];
+let open = 0;
+
+function showPicture(at) {
+  open = (at + pictures.length) % pictures.length;
+  const { full, label } = pictures[open].dataset;
+  const image = viewer.querySelector("img");
+  image.src = full;
+  image.alt = label;
+  document.getElementById("viewer-name").textContent = pictures.length > 1 ? `${label} · ${open + 1}/${pictures.length}` : label;
+}
+
+function openViewer(button) {
+  pictures = [...main.querySelectorAll("[data-full]")];
+  showPicture(pictures.indexOf(button));
+  viewer.showModal();
 }
 
 /* ----------------------------------------------------------- actions */
 
 function closeMenu(refocus = false) {
-  const open = document.querySelector(".menu");
-  if (!open) return false;
-  open.remove();
+  const menuNode = document.querySelector(".menu");
+  if (!menuNode) return false;
+  menuNode.remove();
   const button = document.getElementById("files");
   button.setAttribute("aria-expanded", "false");
   if (refocus) button.focus();
@@ -267,22 +255,15 @@ document.addEventListener("click", (event) => {
     return;
   }
   const wasOpen = closeMenu();
-  if (!target) return;
-  const { full, label, kind, rail } = target.dataset;
+  if (!target || viewer.contains(target)) return;
+  const { full, kind } = target.dataset;
   if (target.id === "files") {
     if (!wasOpen) openMenu(target);
-  } else if (full) {
-    const image = viewer.querySelector("img");
-    image.src = full;
-    image.alt = label;
-    viewer.showModal();
-  } else if (kind) {
+  } else if (full) openViewer(target);
+  else if (kind) {
     shown = kind;
     draw();
     main.querySelector(`[data-kind="${kind}"]`).focus({ preventScroll: true });
-  } else if (rail) {
-    const shelf = main.querySelector(".rail");
-    shelf.scrollBy({ left: shelf.clientWidth * 0.8 * rail * (root.dir === "rtl" ? -1 : 1), behavior: "smooth" });
   } else if (target.classList.contains("skip-link")) {
     event.preventDefault();
     main.focus();
@@ -292,8 +273,7 @@ document.addEventListener("click", (event) => {
 document.addEventListener("keydown", (event) => {
   const items = [...document.querySelectorAll(".menu a")];
   if (!items.length) return;
-  if (event.key === "Escape") closeMenu(true);
-  else if (event.key === "Tab") closeMenu(true);
+  if (event.key === "Escape" || event.key === "Tab") closeMenu(true);
   else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
     event.preventDefault();
     const at = items.indexOf(document.activeElement) + (event.key === "ArrowDown" ? 1 : -1);
@@ -301,7 +281,17 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-viewer.addEventListener("click", () => viewer.close());
+viewer.addEventListener("click", (event) => {
+  const step = event.target.closest("[data-step]")?.dataset.step;
+  if (step) showPicture(open + Number(step));
+  else viewer.close();
+});
+viewer.addEventListener("keydown", (event) => {
+  const forward = root.dir === "rtl" ? "ArrowLeft" : "ArrowRight";
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") showPicture(open + (event.key === forward ? 1 : -1));
+});
+viewer.addEventListener("close", () => pictures[open]?.focus());
+
 addEventListener("hashchange", () => {
   draw();
   scrollTo(0, 0);
@@ -310,6 +300,6 @@ addEventListener("hashchange", () => {
 
 mark = await fetch("mark.svg").then((answer) => (answer.ok ? answer.text() : "")).catch(() => "");
 draw();
-loadRelease().then((changed) => {
-  if (changed && !document.querySelector(".menu")) draw();
-}, (error) => console.warn("Showing the last known release", error));
+loadReleases().then((changed) => {
+  if (changed && !document.querySelector(".menu") && !viewer.open) draw();
+}, (error) => console.warn("Showing the last known releases", error));

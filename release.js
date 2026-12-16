@@ -1,5 +1,8 @@
-/** The newest release. These are the files of 1.1.0, shown until GitHub answers, or if it doesn't. */
+/** The releases. What is written here is shown until GitHub answers, or if it doesn't. */
 const REPO = "PanDuroDev/Kurogane";
+export const REPO_URL = `https://github.com/${REPO}`;
+/** How many the home page lists. */
+const LISTED = 4;
 const KNOWN = {
   version: "1.1.0",
   files: [
@@ -36,22 +39,35 @@ const sort = ({ version, files }) => ({
   }),
 });
 
+/** The release whose files are offered. */
 export let release = sort(KNOWN);
+/** The newest releases, for the list. */
+export let latest = [
+  { version: "1.1.0", date: "2026-12-16" },
+  { version: "1.0.0", date: "2026-12-16" },
+  { version: "0.9.1", date: "2026-12-16" },
+  { version: "0.9.0", date: "2026-12-16" },
+];
 
-/** Asks GitHub for the newest release. True when it is another one than shown. */
-export async function loadRelease() {
-  const answer = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: "application/vnd.github+json" } });
+const versionOf = ({ tag_name: tag }) => tag.replace(/^v/, "");
+
+/** Asks GitHub for the newest releases. True when they differ from those shown. */
+export async function loadReleases() {
+  const answer = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=10`, { headers: { Accept: "application/vnd.github+json" } });
   if (!answer.ok) throw new Error(`GitHub answered ${answer.status}`);
-  const { tag_name: tag, assets } = await answer.json();
-  const found = sort({
-    version: tag.replace(/^v/, ""),
-    files: assets.map(({ name, size, browser_download_url: url }) => ({ name, size, url })),
-  });
-  // A release still being filled has few files yet: keep the one known to work.
-  const complete = ["windows", "android", "linux"].every((system) => found.files.some((file) => file.system === system));
-  if (!complete || found.version === release.version) return false;
-  release = found;
-  return true;
+  const found = (await answer.json()).filter(({ draft, prerelease }) => !draft && !prerelease);
+  if (!found.length) return false;
+  const before = JSON.stringify([release.version, latest.map(({ version }) => version)]);
+  latest = found.slice(0, LISTED).map((one) => ({ version: versionOf(one), date: one.published_at }));
+  // A release still being filled lacks files: offer the newest whole one.
+  for (const one of found) {
+    const sorted = sort({ version: versionOf(one), files: one.assets.map(({ name, size, browser_download_url: url }) => ({ name, size, url })) });
+    if (["windows", "android", "linux"].every((system) => sorted.files.some((file) => file.system === system))) {
+      release = sorted;
+      break;
+    }
+  }
+  return before !== JSON.stringify([release.version, latest.map(({ version }) => version)]);
 }
 
 /** The visitor's system, "apple" where no new version is made, or null. */
