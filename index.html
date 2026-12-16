@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kurogane: anime, movies, series and music in one app</title>
+<meta name="description" content="Kurogane plays anime, movies, series and music in one app, for Windows, Android and Linux. Free to download.">
+<meta name="theme-color" content="#1c1c1e">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kurogane">
+<meta property="og:description" content="Anime, movies, series and music in one app, for Windows, Android and Linux.">
+<meta property="og:image" content="https://pandurodev.github.io/kurogane-web/img/share.jpg">
+<meta property="og:url" content="https://pandurodev.github.io/kurogane-web/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="img/icon-64.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="stylesheet" href="style.css">
+<script>
+/* Before the first paint, so nothing flashes in the wrong theme or direction. */
+try {
+  const d = document.documentElement, lang = localStorage.getItem("lang") || (/^ar/i.test(navigator.language) ? "ar" : "en");
+  d.dataset.theme = localStorage.getItem("theme") === "light" ? "light" : "dark";
+  d.lang = lang; d.dir = lang === "ar" ? "rtl" : "ltr";
+} catch {}
+</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main" data-t="skip">Skip to main content</a>
+<div class="app">
+  <aside class="app-sidebar"><nav class="sidebar-groups" id="sidebar" aria-label="Site pages"></nav></aside>
+  <div class="app-main">
+    <header class="topbar">
+      <a class="brand" href="#/"><img src="img/icon-64.png" width="26" height="26" alt=""><span>Kurogane</span></a>
+      <div class="topbar-actions">
+        <button type="button" class="round" id="lang"></button>
+        <button type="button" class="round" id="theme"></button>
+        <a class="button primary small" href="#/get"><span class="i" data-i="download"></span><span data-t="get">Get the app</span></a>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <noscript>
+        <h1>Kurogane</h1>
+        <p>Anime, movies, series and music in one app, for Windows, Android and Linux.</p>
+        <p><a class="button primary" href="https://github.com/PanDuroDev/Kurogane/releases/latest">Download from GitHub</a></p>
+      </noscript>
+    </main>
+    <footer class="footer">
+      <p data-t="legal">Kurogane is an unofficial app. Covers, videos and music in the pictures belong to their owners and come from the providers the app reads.</p>
+      <p class="footer-links">
+        <a href="https://github.com/PanDuroDev/Kurogane" data-t="code">Source code</a>
+        <a href="https://github.com/PanDuroDev/Kurogane/blob/main/CHANGELOG.md" data-t="changes">What's new</a>
+        <a href="https://github.com/PanDuroDev/Kurogane/releases" data-t="releases">All releases</a>
+        <a href="https://github.com/PanDuroDev/Kurogane/issues" data-t="issues">Report a problem</a>
+      </p>
+    </footer>
+  </div>
+  <nav class="bottom-nav" id="bottom" aria-label="Site pages"></nav>
+</div>
+<dialog id="viewer"><button type="button" class="round" id="viewer-close"></button><div class="viewer-scroll"><img alt=""></div></dialog>
+</body>
+</html>
