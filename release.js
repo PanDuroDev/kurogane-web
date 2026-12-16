@@ -1,5 +1,5 @@
 /** The releases. What is written here is shown until GitHub answers, or if it doesn't. */
-const REPO = "PanDuroDev/Kurogane";
+export const REPO = "PanDuroDev/Kurogane";
 export const REPO_URL = `https://github.com/${REPO}`;
 /** How many the home page lists. */
 const LISTED = 4;

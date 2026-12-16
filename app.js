@@ -1,6 +1,7 @@
-import { ICONS } from "./icons.js";
-import { NEWS, SCREENS, TEXT } from "./text.js";
-import { latest, loadReleases, release, REPO_URL, visitorSystem } from "./release.js";
+import { fillRemote, pressRemote, REMOTE, remoteFrame } from "./github.js";
+import { latest, loadReleases, release, visitorSystem } from "./release.js";
+import { NEWS, SCREENS } from "./text.js";
+import { day, icon, megabytes, t } from "./ui.js";
 
 const root = document.documentElement;
 const main = document.getElementById("main");
@@ -9,18 +10,25 @@ const system = visitorSystem();
 const SYSTEMS = ["windows", "android", "linux"];
 /** The site's pages: address, name, icon. */
 const SITE = [["", "home", "home"], ["screens", "screens", "compass"], ["get", "get", "download"]];
-const GITHUB = [["", "code", "people"], ["/blob/main/CHANGELOG.md", "changes", "refresh"], ["/releases", "releases", "history"], ["/issues", "issues", "lyrics"]];
+/** The project's pages on GitHub, shown here too. */
+const PROJECT = [["code", "folder"], ["changes", "refresh"], ["releases", "history"], ["issues", "lyrics"]];
 /** Whose pictures the Screenshots page shows: the computer's or the phone's. */
 let shown = matchMedia("(max-width: 860px)").matches ? "phone" : "pc";
 let mark = "";
 
-const t = (key) => TEXT[root.lang][key] ?? key;
-const icon = (name, size = 18) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${ICONS[name]}</svg>`;
-const megabytes = (size) => `${(size / 1e6).toFixed(size < 1e7 ? 1 : 0)} ${t("mb")}`;
-const route = () => location.hash.replace(/^#\/?/, "");
+/** The page asked for, and what within it: "code" and "src/main.tsx". */
+function route() {
+  const [name, ...rest] = location.hash.replace(/^#\/?/, "").split("/");
+  let at = "";
+  try {
+    at = rest.map(decodeURIComponent).join("/");
+  } catch {
+    // A broken address: the page itself is shown.
+  }
+  return Object.hasOwn(PAGES, name) || Object.hasOwn(REMOTE, name) ? [name, at] : ["", ""];
+}
 const filesOf = (name) => release.files.filter((file) => file.system === name);
-const notesOf = (version) => `${REPO_URL}/releases/tag/v${version}`;
-const day = (date) => `<time datetime="${date.slice(0, 10)}">${new Intl.DateTimeFormat(root.lang === "ar" ? "ar-u-nu-latn" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(date))}</time>`;
+const notesOf = (version) => `#/releases/${version}`;
 function save(key, value) {
   try {
     localStorage.setItem(key, value);
@@ -53,7 +61,7 @@ function news() {
   const [first, ...others] = NEWS;
   return `<section class="block">${sectionHead(t("news"))}
     <div class="news">${item(first, true)}<div class="news-side">${others.slice(0, 3).map((one) => item(one)).join("")}
-      <a class="button more" href="${REPO_URL}/blob/main/CHANGELOG.md">${t("moreNews")}</a></div></div>
+      <a class="button more" href="#/changes">${t("moreNews")}</a></div></div>
   </section>`;
 }
 
@@ -64,7 +72,7 @@ function releases() {
       <span class="thumb is-version"><img src="img/${backs[at % backs.length]}-small.webp" alt="" decoding="async" loading="lazy"><b aria-hidden="true">${version}</b></span>
       <span class="story-copy"><h3>${t("version")} ${version}${at ? "" : `<span class="pick">${t("newest")}</span>`}</h3>${day(date)}</span>
     </a>`).join("")}</div>
-    <a class="button more" href="${REPO_URL}/releases">${t("viewAll")}</a>
+    <a class="button more" href="#/releases">${t("viewAll")}</a>
   </section>`;
 }
 
@@ -149,9 +157,10 @@ const PAGES = { "": homePage, screens: screensPage, get: getPage };
 function drawShell(at) {
   const site = (size, kind) => SITE.map(([href, key, name]) =>
     `<a${kind} href="#/${href}"${href === at ? ' aria-current="page"' : ""}>${icon(name, size)}<span>${t(key)}</span></a>`).join("");
+  const current = (key) => (key === at ? ' aria-current="page"' : "");
   document.getElementById("sidebar").innerHTML = `<div class="sidebar-group"><p>Kurogane</p>${site(18, ' class="sidebar-link"')}</div>
-    <div class="sidebar-group"><p>${t("onGitHub")}</p>${GITHUB.map(([path, key, name]) => `<a class="sidebar-link" href="${REPO_URL}${path}">${icon(name)}<span>${t(key)}</span></a>`).join("")}</div>`;
-  document.getElementById("bottom").innerHTML = site(22, "");
+    <div class="sidebar-group"><p>${t("project")}</p>${PROJECT.map(([key, name]) => `<a class="sidebar-link" href="#/${key}"${current(key)}>${icon(name)}<span>${t(key)}</span></a>`).join("")}</div>`;
+  document.getElementById("bottom").innerHTML = `${site(22, "")}<button type="button" id="more" aria-haspopup="menu" aria-expanded="false"${at in REMOTE ? ' aria-current="true"' : ""}>${icon("more", 22)}<span>${t("more")}</span></button>`;
 
   for (const node of document.querySelectorAll("[data-t]")) node.textContent = t(node.dataset.t);
   for (const node of document.querySelectorAll("[data-i]")) node.innerHTML = icon(node.dataset.i, 15);
@@ -169,8 +178,9 @@ function drawShell(at) {
 }
 
 function draw() {
-  const at = route() in PAGES ? route() : "";
-  main.innerHTML = PAGES[at]();
+  const [at, within] = route();
+  main.innerHTML = at in REMOTE ? remoteFrame(at, within) : PAGES[at]();
+  if (at in REMOTE) fillRemote(at, within);
   document.title = at ? `${t(at)} · Kurogane`
     : root.lang === "ar" ? "Kurogane: أنمي وأفلام وموسيقى في تطبيق واحد" : "Kurogane: anime, movies, series and music in one app";
   drawShell(at);
@@ -216,27 +226,35 @@ function openViewer(button) {
 
 /* ----------------------------------------------------------- actions */
 
+let opener = null;
+
 function closeMenu(refocus = false) {
   const menuNode = document.querySelector(".menu");
   if (!menuNode) return false;
   menuNode.remove();
-  const button = document.getElementById("files");
-  button.setAttribute("aria-expanded", "false");
-  if (refocus) button.focus();
+  opener.setAttribute("aria-expanded", "false");
+  if (refocus) opener.focus();
   return true;
 }
 
 function openMenu(button) {
+  opener = button;
   button.setAttribute("aria-expanded", "true");
-  button.insertAdjacentHTML("afterend", `<div class="menu" role="menu" aria-label="${t("allFiles")}">${menu()}</div>`);
-  button.nextElementSibling.querySelector("a").focus({ preventScroll: true });
+  const isMore = button.id === "more";
+  const items = isMore ? PROJECT.map(([key, name]) => `<a role="menuitem" class="with-icon" href="#/${key}">${icon(name)}${t(key)}</a>`).join("") : menu();
+  // The bottom bar is glass, which would hold a menu placed inside it.
+  (isMore ? document.body : button.parentElement).insertAdjacentHTML("beforeend", `<div class="menu" role="menu" aria-label="${t(isMore ? "more" : "allFiles")}">${items}</div>`);
+  document.querySelector(".menu a").focus({ preventScroll: true });
 }
 
 const actions = {
   theme() {
     root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
     save("theme", root.dataset.theme);
-    draw();
+    const [at] = route();
+    // Only the home page has pictures that follow the theme.
+    if (at) drawShell(at);
+    else draw();
   },
   lang() {
     root.lang = root.lang === "ar" ? "en" : "ar";
@@ -254,11 +272,15 @@ document.addEventListener("click", (event) => {
     if (target) setTimeout(closeMenu);
     return;
   }
-  const wasOpen = closeMenu();
+  const wasOpen = closeMenu() && opener === target;
   if (!target || viewer.contains(target)) return;
-  const { full, kind } = target.dataset;
-  if (target.id === "files") {
+  const { full, kind, anchor, remote } = target.dataset;
+  if (target.id === "files" || target.id === "more") {
     if (!wasOpen) openMenu(target);
+  } else if (remote) pressRemote(remote, () => fillRemote(...route()));
+  else if (anchor) {
+    event.preventDefault();
+    document.getElementById(anchor)?.scrollIntoView({ behavior: "smooth" });
   } else if (full) openViewer(target);
   else if (kind) {
     shown = kind;
@@ -301,5 +323,5 @@ addEventListener("hashchange", () => {
 mark = await fetch("mark.svg").then((answer) => (answer.ok ? answer.text() : "")).catch(() => "");
 draw();
 loadReleases().then((changed) => {
-  if (changed && !document.querySelector(".menu") && !viewer.open) draw();
+  if (changed && !(route()[0] in REMOTE) && !document.querySelector(".menu") && !viewer.open) draw();
 }, (error) => console.warn("Showing the last known releases", error));
