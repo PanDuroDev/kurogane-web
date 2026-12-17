@@ -3,7 +3,7 @@ export const TEXT = {
   en: {
     skip: "Skip to main content", site: "Site pages", get: "Get the app", home: "Home", screens: "Screenshots",
     legal: "Kurogane is an unofficial app. Covers, videos and music in the pictures belong to their owners and come from the providers the app reads.",
-    project: "Project", more: "More", code: "Source code", changes: "What's new", releases: "All releases", issues: "Report a problem",
+    project: "Project", more: "More", code: "Source code", changes: "What's new", releases: "All releases", issues: "Report a problem", privacy: "Privacy policy",
     toLight: "Use the light theme", toDark: "Use the dark theme",
     version: "Version",
     tagline: "Search six providers at once, go on where you stopped, and keep episodes and songs for when you're offline. It's free, with no account to create online.",
@@ -45,7 +45,7 @@ export const TEXT = {
   ar: {
     skip: "انتقل إلى المحتوى", site: "صفحات الموقع", get: "حمّل التطبيق", home: "الرئيسية", screens: "صور التطبيق",
     legal: "Kurogane تطبيق غير رسمي. الأغلفة والفيديوهات والموسيقى الظاهرة في الصور ملك لأصحابها، وتأتي من المصادر التي يقرأ منها التطبيق.",
-    project: "المشروع", more: "المزيد", code: "الكود المصدري", changes: "ما الجديد", releases: "كل الإصدارات", issues: "أبلغ عن مشكلة",
+    project: "المشروع", more: "المزيد", code: "الكود المصدري", changes: "ما الجديد", releases: "كل الإصدارات", issues: "أبلغ عن مشكلة", privacy: "سياسة الخصوصية",
     toLight: "استخدم المظهر الفاتح", toDark: "استخدم المظهر الداكن",
     version: "الإصدار",
     tagline: "ابحث في ستة مصادر دفعة واحدة، وأكمل من حيث توقفت، واحفظ الحلقات والأغاني لتشغيلها بلا إنترنت. مجاني، ولا يحتاج حسابًا على الإنترنت.",

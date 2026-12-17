@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy policy - Kurogane</title>
+<meta name="description" content="What Kurogane keeps on your device, what the optional sync keeps in your own Google Drive, and how to delete it.">
+<meta name="theme-color" content="#1c1c1e">
+<link rel="canonical" href="https://pandurodev.github.io/kurogane-web/privacy.html">
+<link rel="icon" type="image/png" href="img/icon-64.png">
+<link rel="stylesheet" href="style.css?v=2026-12-17-4">
+<!-- The whole text is in this file, in both languages, so it can be read without scripts. -->
+<style>
+html[lang="en"] [lang="ar"]:not(button), html[lang="ar"] [lang="en"]:not(html):not(button) { display: none; }
+.policy-page { display: flex; flex-direction: column; min-height: 100dvh; }
+.policy-page main { max-width: 760px; }
+.policy-page .footer { width: 100%; max-width: 760px; margin-inline: auto; padding-bottom: 32px; }
+.policy h2 { margin: 34px 0 8px; font-size: 20px; }
+.policy p, .policy li { color: var(--text); }
+.policy :is(p, ul) + p { margin-top: 10px; }
+.policy ul { margin: 10px 0 0; padding-inline-start: 22px; }
+.policy li + li { margin-top: 6px; }
+.policy .updated { margin: 4px 0 16px; color: var(--muted); font-size: 14px; }
+.policy a { text-decoration: underline; text-underline-offset: 3px; }
+</style>
+<script>
+/* Before the first paint, so nothing flashes in the wrong theme or language. */
+try {
+  const d = document.documentElement, lang = (localStorage.getItem("lang") || navigator.language).startsWith("ar") ? "ar" : "en";
+  d.dataset.theme = localStorage.getItem("theme") === "light" ? "light" : "dark";
+  d.lang = lang; d.dir = lang === "ar" ? "rtl" : "ltr";
+} catch {}
+</script>
+</head>
+<body>
+<div class="policy-page">
+  <header class="topbar">
+    <a class="brand" href="./"><img src="img/icon-64.png" width="26" height="26" alt=""><span>Kurogane</span></a>
+    <div class="topbar-actions">
+      <button type="button" class="button small" id="lang" hidden></button>
+    </div>
+  </header>
+  <main class="policy">
+    <article lang="en" dir="ltr">
+      <h1>Privacy policy</h1>
+      <p class="updated">Last changed on 17 December 2026</p>
+      <p>Kurogane is a free app for watching and listening. It has no server of its own: what you do in it stays on your device. If you turn on the optional sync, a copy is also kept in your own Google Drive. The people who make Kurogane receive none of it.</p>
+      <p>The app has no advertising and no analytics of its own.</p>
+
+      <h2>What stays on your device</h2>
+      <ul>
+        <li>Your profiles: the name, and the picture, email address and password if you add them. The password is kept only as a salted hash, which can't be turned back into it.</li>
+        <li>What you watched and how far, your Watchlist and Favorites, your liked and recently played songs, and your settings.</li>
+        <li>Episodes, films and songs you download.</li>
+      </ul>
+      <p>Deleting a profile in Account settings deletes all of this from the device. Backup files you exported yourself are kept.</p>
+
+      <h2>Sync with Google</h2>
+      <p>The sync is off until you connect a Google account. It keeps a profile the same on your devices.</p>
+      <p><strong>What Kurogane asks Google for.</strong> One permission: to see, create and delete its own configuration data in your Google Drive (<code>drive.appdata</code>). It can't see any other file in your Drive. It also reads your name and email address from Drive, to show which account is connected and to name a profile made with Google.</p>
+      <p><strong>What is kept in your Drive.</strong> One hidden file with the profile's watch history, Watchlist, Favorites, liked songs, settings, and audio and subtitle choices. When you remove something, the file remembers for up to a year that it was removed, so your other devices remove it too. Downloads, the profile's password and its picture are never sent.</p>
+      <p><strong>How it is used.</strong> Only to keep your own devices the same. It travels between your device and Google over an encrypted connection, and nowhere else. It is not sold, not shared, not used for advertising and not used to train AI models. Nobody who makes Kurogane can read it.</p>
+      <p><strong>Your sign-in.</strong> You sign in on Google's own page, so Kurogane never sees your Google password. On a computer, the permission Google gives is kept in a file on that computer. On Android, the phone's Google Play services keep it.</p>
+      <p>Kurogane's use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+
+      <h2>Delete the copy, or disconnect</h2>
+      <ul>
+        <li><strong>Delete the copy:</strong> in the app, open Account settings, then Copy in Google Drive, then Delete. Your devices keep their own data.</li>
+        <li><strong>Disconnect a device:</strong> choose Disconnect in Account settings. The copy in Drive stays until you delete it. Deleting a profile from a device also leaves the copy in Drive.</li>
+        <li><strong>Take the permission back:</strong> remove Kurogane from <a href="https://myaccount.google.com/connections">your Google Account's connections</a>.</li>
+        <li><strong>Without the app:</strong> in Google Drive on the web, open Settings, then Manage apps, and delete Kurogane's hidden app data.</li>
+      </ul>
+
+      <h2>Services the app contacts</h2>
+      <p>To show and play what you choose, the app connects to the sites it reads from: the video providers, YouTube and other music sources, and services for covers, descriptions, episode details and lyrics. Like any website you visit, they see your IP address and what is being asked for, such as a search or a title. Some videos play in the provider's own player, which may use cookies and follows that provider's privacy policy.</p>
+      <p>The app asks GitHub whether there is a new version. Typing by voice on Android uses the phone's speech service, which may send the sound to its maker.</p>
+
+      <h2>This website</h2>
+      <p>The site is hosted on GitHub Pages and reads its releases and news from GitHub, which sees your IP address. It remembers your language and theme in your browser and uses no cookies or analytics of its own.</p>
+
+      <h2>Changes and questions</h2>
+      <p>If this policy changes, the new version is published on this page with its date. For a question, open a report on <a href="https://github.com/PanDuroDev/Kurogane/issues">GitHub</a>. Reports are public, so leave out personal details.</p>
+    </article>
+
+    <article lang="ar" dir="rtl">
+      <h1>سياسة الخصوصية</h1>
+      <p class="updated">آخر تعديل: 17 ديسمبر 2026</p>
+      <p>Kurogane تطبيق مجاني للمشاهدة والاستماع. لا يملك التطبيق خادمًا خاصًا به، فما تفعله فيه يبقى على جهازك. وإذا فعّلت المزامنة الاختيارية، تُحفظ نسخة أيضًا في حسابك أنت على Google Drive. ولا يصل شيء من ذلك إلى مطوّري Kurogane.</p>
+      <p>ليس في التطبيق إعلانات ولا أدوات تحليل خاصة به.</p>
+
+      <h2>ما يبقى على جهازك</h2>
+      <ul>
+        <li>ملفاتك الشخصية: الاسم، والصورة والبريد وكلمة المرور إن أضفتها. لا تُحفظ كلمة المرور نفسها، بل بصمة مشفّرة لا يمكن إرجاعها إلى أصلها.</li>
+        <li>ما شاهدته وأين توقفت، وقائمة المشاهدة والمفضلة، والأغاني التي أعجبتك أو شغّلتها مؤخرًا، وإعداداتك.</li>
+        <li>الحلقات والأفلام والأغاني التي تحمّلها.</li>
+      </ul>
+      <p>حذف الملف الشخصي من إعدادات الحساب يحذف كل هذا من الجهاز. وتبقى ملفات النسخ الاحتياطي التي صدّرتها بنفسك.</p>
+
+      <h2>المزامنة مع Google</h2>
+      <p>المزامنة متوقفة حتى تربط حساب Google. وظيفتها أن يبقى ملفك الشخصي واحدًا على كل أجهزتك.</p>
+      <p><strong>ما يطلبه Kurogane من Google.</strong> إذن واحد: عرض بيانات الإعداد الخاصة به في Google Drive وإنشاؤها وحذفها (<code dir="ltr">drive.appdata</code>). ولا يستطيع رؤية أي ملف آخر في حسابك. ويقرأ أيضًا اسمك وبريدك من Drive، ليعرض لك الحساب المرتبط، وليسمّي الملف الشخصي الذي تنشئه بحساب Google.</p>
+      <p><strong>ما يُحفظ في Drive.</strong> ملف واحد مخفي فيه سجل المشاهدة، وقائمة المشاهدة، والمفضلة، والأغاني التي أعجبتك، والإعدادات، واختيارات الصوت والترجمة. وعندما تحذف شيئًا، يتذكر الملف لمدة تصل إلى سنة أنه حُذف، ليُحذف من أجهزتك الأخرى أيضًا. ولا تُرسل التنزيلات ولا كلمة مرور الملف الشخصي ولا صورته.</p>
+      <p><strong>كيف يُستخدم.</strong> لمزامنة أجهزتك أنت فقط. ينتقل الملف بين جهازك وGoogle عبر اتصال مشفّر، ولا يذهب إلى أي مكان آخر. لا يُباع ولا يُشارك، ولا يُستخدم في الإعلانات ولا في تدريب نماذج الذكاء الاصطناعي. ولا يستطيع أحد من مطوّري Kurogane قراءته.</p>
+      <p><strong>تسجيل الدخول.</strong> تسجّل الدخول في صفحة Google نفسها، فلا يرى Kurogane كلمة مرور حسابك. على الكمبيوتر يُحفظ الإذن الذي تمنحه Google في ملف على الجهاز، وعلى أندرويد تحتفظ به خدمات Google Play في الهاتف.</p>
+      <p>يلتزم Kurogane في استخدام المعلومات الواردة من واجهات Google البرمجية <a href="https://developers.google.com/terms/api-services-user-data-policy">بسياسة بيانات المستخدم لخدمات Google API</a>، ومنها متطلبات الاستخدام المحدود.</p>
+
+      <h2>حذف النسخة أو قطع الاتصال</h2>
+      <ul>
+        <li><strong>حذف النسخة:</strong> افتح في التطبيق Account settings، ثم Copy in Google Drive، ثم Delete. تحتفظ أجهزتك ببياناتها.</li>
+        <li><strong>فصل جهاز:</strong> اختر Disconnect في Account settings. تبقى النسخة في Drive حتى تحذفها. وحذف الملف الشخصي من الجهاز لا يحذف أيضًا النسخة من Drive.</li>
+        <li><strong>سحب الإذن:</strong> أزل Kurogane من <a href="https://myaccount.google.com/connections">التطبيقات المرتبطة بحسابك في Google</a>.</li>
+        <li><strong>من دون التطبيق:</strong> في موقع Google Drive افتح الإعدادات، ثم إدارة التطبيقات، واحذف بيانات Kurogane المخفية.</li>
+      </ul>
+
+      <h2>الخدمات التي يتصل بها التطبيق</h2>
+      <p>ليعرض التطبيق ما تختاره ويشغّله، يتصل بالمواقع التي يقرأ منها: مصادر الفيديو، ويوتيوب ومصادر الموسيقى الأخرى، وخدمات الأغلفة والأوصاف وتفاصيل الحلقات وكلمات الأغاني. وكأي موقع تزوره، ترى هذه الخدمات عنوان IP الخاص بك وما يُطلب منها، مثل كلمة بحث أو اسم عمل. وتعمل بعض الفيديوهات في مشغل المصدر نفسه، وقد يستخدم ملفات تعريف الارتباط ويتبع سياسة خصوصية ذلك المصدر.</p>
+      <p>ويسأل التطبيق GitHub عن وجود إصدار جديد. والكتابة بالصوت على أندرويد تستخدم خدمة التعرف على الكلام في الهاتف، وقد ترسل الصوت إلى الشركة المطوّرة لها.</p>
+
+      <h2>هذا الموقع</h2>
+      <p>الموقع مستضاف على GitHub Pages ويقرأ الإصدارات والأخبار من GitHub، الذي يرى عنوان IP الخاص بك. يتذكر الموقع لغتك ومظهره في متصفحك، ولا يستخدم ملفات تعريف ارتباط أو أدوات تحليل خاصة به.</p>
+
+      <h2>التعديلات والأسئلة</h2>
+      <p>إذا تغيرت هذه السياسة، تُنشر النسخة الجديدة في هذه الصفحة مع تاريخها. وإذا كان لديك سؤال، فافتح بلاغًا على <a href="https://github.com/PanDuroDev/Kurogane/issues">GitHub</a>. البلاغات علنية، فلا تكتب فيها معلومات شخصية.</p>
+    </article>
+  </main>
+  <footer class="footer">
+    <p class="footer-links">
+      <a href="./"><span lang="en">Kurogane home</span><span lang="ar">صفحة Kurogane الرئيسية</span></a>
+      <a href="./#/code"><span lang="en">Source code</span><span lang="ar">الكود المصدري</span></a>
+      <a href="./#/issues"><span lang="en">Report a problem</span><span lang="ar">أبلغ عن مشكلة</span></a>
+    </p>
+  </footer>
+</div>
+<script>
+const root = document.documentElement, button = document.getElementById("lang");
+const name = () => {
+  const other = root.lang === "ar" ? "en" : "ar";
+  button.textContent = other === "ar" ? "العربية" : "English";
+  button.lang = other;
+  document.title = root.lang === "ar" ? "سياسة الخصوصية - Kurogane" : "Privacy policy - Kurogane";
+};
+button.hidden = false;
+name();
+button.addEventListener("click", () => {
+  root.lang = button.lang;
+  root.dir = root.lang === "ar" ? "rtl" : "ltr";
+  try { localStorage.setItem("lang", root.lang); } catch {}
+  name();
+});
+</script>
+</body>
+</html>

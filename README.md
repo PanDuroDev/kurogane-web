@@ -18,6 +18,7 @@ Plain HTML, CSS and JavaScript: there is nothing to build. To try it, serve the 
 | `app.js` | The pages and the buttons |
 | `github.js` | The pages read from GitHub |
 | `release.js` | The download files |
+| `privacy.html` | The privacy policy, whole in one file. Change its date when the text changes. Google's sign-in links to it |
 | `stage.js` | The app's window on the home page, and which parts of its pictures can be pressed |
 | `ui.js` | Small pieces every page uses |
 | `style.css` | The look |
