@@ -14,7 +14,18 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="img/icon-64.png">
 <link rel="apple-touch-icon" href="img/icon.png">
-<link rel="stylesheet" href="style.css">
+<!-- The version keeps a browser from mixing old files with new ones: change every "v=" when publishing. -->
+<link rel="stylesheet" href="style.css?v=2026-12-17-3">
+<script type="importmap">
+{ "imports": {
+  "./github.js": "./github.js?v=2026-12-17-3",
+  "./icons.js": "./icons.js?v=2026-12-17-3",
+  "./release.js": "./release.js?v=2026-12-17-3",
+  "./stage.js": "./stage.js?v=2026-12-17-3",
+  "./text.js": "./text.js?v=2026-12-17-3",
+  "./ui.js": "./ui.js?v=2026-12-17-3"
+} }
+</script>
 <script>
 /* Before the first paint, so nothing flashes in the wrong theme or direction. */
 try {
@@ -23,7 +34,7 @@ try {
   d.lang = lang; d.dir = lang === "ar" ? "rtl" : "ltr";
 } catch {}
 </script>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=2026-12-17-3"></script>
 </head>
 <body>
 <a class="skip-link" href="#main" data-t="skip">Skip to main content</a>

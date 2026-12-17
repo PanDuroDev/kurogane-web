@@ -51,6 +51,9 @@ export let latest = [
 
 const versionOf = ({ tag_name: tag }) => tag.replace(/^v/, "");
 
+/** The first thing the notes say, without its marks. */
+const firstLine = (notes) => (notes ?? "").split("\n")[0].replace(/^[-*]\s+/, "").match(/^\*\*(.+?)\*\*/)?.[1].replace(/[:.]$/, "") ?? "";
+
 /** Asks GitHub for the newest releases. True when they differ from those shown. */
 export async function loadReleases() {
   const answer = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=10`, { headers: { Accept: "application/vnd.github+json" } });
@@ -58,7 +61,7 @@ export async function loadReleases() {
   const found = (await answer.json()).filter(({ draft, prerelease }) => !draft && !prerelease);
   if (!found.length) return false;
   const before = JSON.stringify([release.version, latest.map(({ version }) => version)]);
-  latest = found.slice(0, LISTED).map((one) => ({ version: versionOf(one), date: one.published_at }));
+  latest = found.slice(0, LISTED).map((one) => ({ version: versionOf(one), date: one.published_at, line: firstLine(one.body) }));
   // A release still being filled lacks files: offer the newest whole one.
   for (const one of found) {
     const sorted = sort({ version: versionOf(one), files: one.assets.map(({ name, size, browser_download_url: url }) => ({ name, size, url })) });

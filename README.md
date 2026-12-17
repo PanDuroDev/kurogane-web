@@ -10,7 +10,7 @@ The download page of [Kurogane](https://github.com/PanDuroDev/Kurogane): https:/
 - The files and the list of releases are read from GitHub, so a new release shows by itself. `release.js` holds the last known ones for when GitHub doesn't answer.
 - News is written by hand: add it at the top of `NEWS` in `text.js`.
 
-Plain HTML, CSS and JavaScript: there is nothing to build. To try it, serve the folder, for example with `python -m http.server`, and open the address it prints. A push to `main` publishes it.
+Plain HTML, CSS and JavaScript: there is nothing to build. To try it, serve the folder, for example with `python -m http.server`, and open the address it prints. A push to `main` publishes it. First change every `v=` in `index.html`, so no browser mixes old files with new ones.
 
 | File | What it holds |
 | --- | --- |
@@ -18,6 +18,7 @@ Plain HTML, CSS and JavaScript: there is nothing to build. To try it, serve the 
 | `app.js` | The pages and the buttons |
 | `github.js` | The pages read from GitHub |
 | `release.js` | The download files |
+| `stage.js` | The app's window on the home page, and which parts of its pictures can be pressed |
 | `ui.js` | Small pieces every page uses |
 | `style.css` | The look |
 | `img/` | `d-*` are computer pictures, `p-*` phone pictures, `*-small` their lighter copies |
