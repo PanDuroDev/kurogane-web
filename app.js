@@ -1,7 +1,6 @@
-import { fillRemote, pressRemote, REMOTE, remoteFrame } from "./github.js";
-import { latest, loadReleases, release, visitorSystem } from "./release.js";
-import { stage } from "./stage.js";
-import { FEATURES, NEWS, RELEASES, SCREENS } from "./text.js";
+import { ICONS } from "./icons.js";
+import { latest, loadReleases, release, REPO_URL, visitorSystem } from "./release.js";
+import { FEATURES, RELEASES, SCREENS } from "./text.js";
 import { day, esc, icon, megabytes, t } from "./ui.js";
 
 const root = document.documentElement;
@@ -10,16 +9,29 @@ const viewer = document.getElementById("viewer");
 const system = visitorSystem();
 const SYSTEMS = ["windows", "android", "linux"];
 /** The site's pages: address, name, icon. */
-const SITE = [["", "home", "home"], ["screens", "screens", "compass"], ["get", "get", "download"]];
-/** The project's pages on GitHub, shown here too. */
-const PROJECT = [["code", "folder"], ["changes", "refresh"], ["releases", "history"], ["issues", "lyrics"]];
+const SITE = [["", "home", "home"], ["screens", "screens", "compass"], ["get", "get", "download"], ["icons", "icons", "emoji"]];
+/** The project on GitHub: plain links, so the site asks GitHub for nothing to show them. */
+const GITHUB = [
+  ["code", "globe", REPO_URL],
+  ["releases", "history", `${REPO_URL}/releases`],
+  ["changes", "refresh", `${REPO_URL}/blob/main/CHANGELOG.md`],
+  ["issues", "flag", `${REPO_URL}/issues`],
+];
+/** Pages the site used to show from GitHub: their old addresses now go there. */
+const MOVED = {
+  code: (at) => (at ? `${REPO_URL}/blob/main/${at}` : REPO_URL),
+  changes: () => `${REPO_URL}/blob/main/CHANGELOG.md`,
+  releases: (at) => `${REPO_URL}/releases${at ? `/tag/v${at}` : ""}`,
+  issues: (at) => `${REPO_URL}/issues${at ? `/${at}` : ""}`,
+};
 /** Whose pictures the Screenshots page shows: the computer's or the phone's. */
 let shown = matchMedia("(max-width: 860px)").matches ? "phone" : "pc";
 /** The system whose files the download page shows. */
 let chosen = SYSTEMS.includes(system) ? system : "windows";
-let mark = "";
+/** The app's two drawn marks, read when the Icons page first opens. */
+let marks = null;
 
-/** The page asked for, and what within it: "code" and "src/main.tsx". */
+/** The page asked for, and what within it. */
 function route() {
   const [name, ...rest] = location.hash.replace(/^#\/?/, "").split("/");
   let at = "";
@@ -28,10 +40,10 @@ function route() {
   } catch {
     // A broken address: the page itself is shown.
   }
-  return Object.hasOwn(PAGES, name) || Object.hasOwn(REMOTE, name) ? [name, at] : ["", ""];
+  return [Object.hasOwn(PAGES, name) || Object.hasOwn(MOVED, name) ? name : "", at];
 }
 const filesOf = (name) => release.files.filter((file) => file.system === name);
-const notesOf = (version) => `#/releases/${version}`;
+const tagOf = (version) => `${REPO_URL}/releases/tag/v${version}`;
 function save(key, value) {
   try {
     localStorage.setItem(key, value);
@@ -42,6 +54,12 @@ function save(key, value) {
 
 /* ------------------------------------------------------------ pieces */
 
+const sectionHead = (title, action = "", text = "") =>
+  `<div class="section-head"><div><h2>${title}</h2>${text ? `<p>${text}</p>` : ""}</div>${action}</div>`;
+const chips = (label, list, current, key) => `<div class="chips" role="group" aria-label="${label}">${list.map(([value, name]) =>
+  `<button type="button" data-${key}="${value}" aria-pressed="${value === current}">${name}</button>`).join("")}</div>`;
+const external = (href, text, kind = "ghost small") => `<a class="${kind}" href="${href}" rel="noopener">${text}${icon("arrow-right", 14)}</a>`;
+
 /** A picture of the app that opens in full size. */
 function shot({ id, [root.lang]: [name, text] }, kind, sizes) {
   const [prefix, width, height, less] = kind === "pc" ? ["d", 2880, 1800, 1440] : ["p", 1236, 2676, 618];
@@ -51,93 +69,54 @@ function shot({ id, [root.lang]: [name, text] }, kind, sizes) {
   </button>`;
 }
 
-const sectionHead = (title, action = "") => `<div class="section-head"><h2>${title}</h2>${action}</div>`;
-
-const menu = () => SYSTEMS.map((name) => `<p>${t(name)}</p>${filesOf(name).map(({ url, kind, size }) =>
+/** Every file of the release, by system, for the menu. */
+const filesMenu = () => SYSTEMS.map((name) => `<p>${t(name)}</p>${filesOf(name).map(({ url, kind, size }) =>
   `<a role="menuitem" href="${url}"><span>${t(kind)}</span><small>${megabytes(size)}</small></a>`).join("")}`).join("<hr>");
-
-function news() {
-  const item = ({ version, date, picture, [root.lang]: [title, text] }, lead) => `<a class="story${lead ? " is-lead" : ""}" href="${notesOf(version)}">
-      <span class="thumb"><img src="img/${picture}" alt="" decoding="async" loading="lazy"></span>
-      <span class="story-copy"><h3>${title}</h3><p>${text}</p>${day(date)}</span>
-    </a>`;
-  const [first, ...others] = NEWS;
-  return `<section class="block">${sectionHead(t("news"))}
-    <div class="news">${item(first, true)}<div class="news-side">${others.slice(0, 3).map((one) => item(one)).join("")}
-      <a class="button more" href="#/changes">${t("moreNews")}</a></div></div>
-  </section>`;
-}
 
 /** What a version brought, in a line: ours, or the first of its notes. */
 function about(version, line) {
   const own = RELEASES[version]?.[root.lang];
-  return own || line ? `<p${own ? "" : ' dir="auto"'}>${esc(own ?? line)}</p>` : "";
-}
-
-function releases() {
-  const backs = ["d-watch", "d-favorites", "d-music", "d-browse"];
-  return `<section class="block">${sectionHead(t("latest"))}
-    <div class="releases">${latest.map(({ version, date, line }, at) => `<a class="story" href="${notesOf(version)}">
-      <span class="thumb is-version"><img src="img/${backs[at % backs.length]}-small.webp" alt="" decoding="async" loading="lazy"><b aria-hidden="true">${version}</b></span>
-      <span class="story-copy"><h3>${t("version")} ${version}${at ? "" : `<span class="pick">${t("newest")}</span>`}</h3>${about(version, line)}${day(date)}</span>
-    </a>`).join("")}</div>
-    <a class="button more" href="#/releases">${t("viewAll")}</a>
-  </section>`;
+  return own || line ? `<span${own ? "" : ' dir="auto"'}>${esc(own ?? line)}</span>` : "";
 }
 
 /* ------------------------------------------------------------- pages */
 
 function homePage() {
   const [file] = filesOf(system);
-  return `<section class="hero">
-      <img class="hero-icon" src="img/icon.png" width="512" height="512" alt="">
-      <div class="hero-copy"><h1 tabindex="-1">${t("headline")}</h1><p>${t("tagline")}</p></div>
-      <div class="hero-get">
-        <div class="actions">
-          <a class="button primary" href="${file ? file.url : "#/get"}">${icon("download", 16)}${file ? `${t("downloadFor")} ${t(system)}` : t("download")}</a>
-          <div class="menu-wrap"><button type="button" class="button" id="files" aria-haspopup="menu" aria-expanded="false">${t("allFiles")}${icon("chevron-down", 15)}</button></div>
-        </div>
-        <p>${t("version")} ${release.version}. ${t("runsOn")}</p>
+  return `<section class="intro">
+      <img class="intro-icon" src="img/icon.png" width="512" height="512" alt="">
+      <h1 tabindex="-1">${t("headline")}</h1>
+      <p class="lead">${t("tagline")}</p>
+      <div class="actions">
+        <a class="primary" href="${file ? file.url : "#/get"}">${icon("download", 18)}${file ? `${t("downloadFor")} ${t(system)}` : t("download")}</a>
+        <div class="menu-wrap"><button type="button" class="ghost" id="files" aria-haspopup="menu" aria-expanded="false">${t("allFiles")}${icon("chevron-down", 14)}</button></div>
       </div>
+      <p class="note">${t("version")} ${release.version}. ${t("runsOn")}</p>
     </section>
-    ${stage()}
-    <section class="block">${sectionHead(t("features"), `<a class="button small" href="#/screens">${t("allScreens")}</a>`)}
-      <div class="features">${FEATURES.map(({ id, [root.lang]: [title, text] }) => `<article class="feature">
-        <img src="img/f-${id}.webp" alt="" decoding="async" loading="lazy">
-        <div><h3>${title}</h3><p>${text}</p></div></article>`).join("")}</div>
+    <a class="showcase" href="#/screens" aria-label="${t("allScreens")}">
+      <picture><source media="(max-width: 860px)" srcset="img/p-home-small.webp"><img src="img/d-home-small.webp" width="1440" height="900" alt="" decoding="async"></picture>
+    </a>
+    <section class="block">${sectionHead(t("features"), `<a class="ghost small" href="#/screens">${t("allScreens")}</a>`)}
+      <div class="cards">${FEATURES.map(({ icon: name, [root.lang]: [title, text] }) => `<article class="card">
+        <span class="card-icon">${icon(name, 20)}</span><h3>${title}</h3><p>${text}</p></article>`).join("")}</div>
     </section>
-    ${news()}
-    ${releases()}
-    <section class="block">${sectionHead(t("iconNow"))}
-      <div class="icon-stage">
-        <div class="icon-tile">
-          <img src="img/icon.png" width="512" height="512" alt="${t("iconNow")}" loading="lazy">
-          <div class="sizes" aria-hidden="true">${[72, 48, 32, 22].map((size) => `<img src="img/icon.png" width="${size}" height="${size}" alt="">`).join("")}</div>
-        </div>
-        <div class="icon-tile">
-          <div class="mark" role="img" aria-label="${t("iconDraw")}">${mark}</div>
-          <button type="button" class="button" id="replay">${icon("refresh", 16)}${t("replay")}</button>
-        </div>
-      </div>
+    <section class="block">${sectionHead(t("latest"), external(`${REPO_URL}/releases`, t("onGitHub")))}
+      <div class="rows">${latest.map(({ version, date, line }, at) => `<a class="row is-link" href="${tagOf(version)}" rel="noopener">
+        <div class="row-copy"><b>${t("version")} ${version}${at ? "" : `<span class="badge">${t("newest")}</span>`}</b>${about(version, line)}</div>
+        ${day(date)}${icon("chevron-right", 16)}
+      </a>`).join("")}</div>
     </section>`;
 }
 
 function screensPage() {
   const onPc = shown === "pc";
-  const tab = (name) => `<button type="button" data-kind="${name}" aria-pressed="${name === shown}">${t(name === "pc" ? "computer" : "phone")}</button>`;
-  const words = (one) => `<figcaption><b>${one[root.lang][0]}</b><span>${one[root.lang][1]}</span></figcaption>`;
-  const figure = (one) => `<figure>${shot(one, shown, onPc ? "(max-width: 860px) 88vw, 590px" : "(max-width: 860px) 64vw, 270px")}${words(one)}</figure>`;
-  /** One screen on both devices, side by side and equally tall. */
-  const pair = (one) => `<figure class="pair"><div>${shot(one, "pc", "(max-width: 860px) 88vw, 900px")}${shot(one, "phone", "260px")}</div>${words(one)}</figure>`;
-  return `<div class="page-head"><h1 tabindex="-1">${t("screens")}</h1><div class="tabs" role="group" aria-label="${t("kind")}">${tab("pc")}${tab("phone")}</div></div>
+  const figure = (one) => `<figure>${shot(one, shown, onPc ? "(max-width: 860px) 92vw, 520px" : "(max-width: 860px) 64vw, 240px")}
+    <figcaption><b>${one[root.lang][0]}</b><span>${one[root.lang][1]}</span></figcaption></figure>`;
+  return `<div class="page-head"><h1 tabindex="-1">${t("screens")}</h1>${chips(t("kind"), [["pc", t("computer")], ["phone", t("phone")]], shown, "kind")}</div>
     <p class="lead">${t("screensLead")}</p>
     ${SCREENS.map(([group, all]) => {
       const list = all.filter(({ phone }) => phone || onPc);
-      if (!list.length) return "";
-      const lead = onPc && list.length > 2 && list[0].phone ? list[0] : null;
-      const rest = lead ? list.slice(1) : list;
-      return `<section class="block">${sectionHead(t(group))}${lead ? pair(lead) : ""}
-        <div class="gallery is-${shown}" data-count="${rest.length}">${rest.map(figure).join("")}</div></section>`;
+      return list.length ? `<section class="block">${sectionHead(t(group))}<div class="gallery is-${shown}">${list.map(figure).join("")}</div></section>` : "";
     }).join("")}`;
 }
 
@@ -149,52 +128,82 @@ function steps(file) {
 
 function getPage() {
   const [file, ...others] = filesOf(chosen);
-  const tab = (name) => `<button type="button" data-system="${name}" aria-pressed="${name === chosen}">${t(name)}</button>`;
   const date = latest.find(({ version }) => version === release.version)?.date;
   const row = (one) => `<div class="row">
       <div class="row-copy"><b>${t(one.kind)}</b><span><code>${one.name}</code></span></div>
-      <a class="button small" href="${one.url}" aria-label="${t("download")} ${one.name}">${icon("download", 15)}${megabytes(one.size)}</a>
+      <a class="action" href="${one.url}" aria-label="${t("download")} ${one.name}">${icon("download", 15)}${megabytes(one.size)}</a>
     </div>`;
   const fact = (title, text, action = "") => `<div class="row"><div class="row-copy"><b>${title}</b><span>${text}</span></div>${action}</div>`;
   const onPhone = chosen === "android";
-  return `<div class="page-head"><h1 tabindex="-1">${t("get")}</h1><div class="tabs" role="group" aria-label="${t("kind")}">${SYSTEMS.map(tab).join("")}</div></div>
+  return `<div class="page-head"><h1 tabindex="-1">${t("get")}</h1>${chips(t("system"), SYSTEMS.map((name) => [name, t(name)]), chosen, "system")}</div>
     <p class="lead">${t(system === "apple" ? "appleNote" : "getLead")}</p>
-    <section class="offer is-${onPhone ? "phone" : "pc"}">
+    <section class="offer">
+      <img src="img/icon.png" width="64" height="64" alt="">
       <div class="offer-copy">
-        <img src="img/icon.png" width="72" height="72" alt="">
         <h2>${t("appFor")} ${t(chosen)}</h2>
         <p>${t(`${chosen}Text`)}</p>
-        <a class="button primary big" href="${file.url}">${icon("download", 18)}${t("download")}</a>
-        <p class="offer-facts">${t("version")} ${release.version}${date ? `${t("comma")} ${day(date)}` : ""}. ${t(file.kind)}${t("comma")} ${megabytes(file.size)}.</p>
+        <a class="primary" href="${file.url}">${icon("download", 18)}${t("download")}</a>
+        <p class="note">${t("version")} ${release.version}${date ? `${t("comma")} ${day(date)}` : ""}. ${t(file.kind)}${t("comma")} ${megabytes(file.size)}.</p>
       </div>
-      ${onPhone && system !== "android" ? `<div class="scan"><img src="img/qr.svg" width="156" height="156" alt="${t("scanAlt")}"><p>${t("scan")}</p></div>` : ""}
-      <div class="offer-art" aria-hidden="true"><img src="img/${onPhone ? "p-home" : "d-home"}-small.webp" alt=""></div>
+      ${onPhone && system !== "android" ? `<div class="scan"><img src="img/qr.svg" width="132" height="132" alt="${t("scanAlt")}"><p>${t("scan")}</p></div>` : ""}
     </section>
-    <div class="get-more">
-      <section><h2>${t("install")}</h2>${steps(file)}</section>
-      ${others.length ? `<section><h2>${t("otherFiles")}</h2><div class="rows">${others.map(row).join("")}</div></section>` : ""}
+    <div class="columns">
+      <section class="block">${sectionHead(t("install"))}${steps(file)}</section>
+      ${others.length ? `<section class="block">${sectionHead(t("otherFiles"))}<div class="rows">${others.map(row).join("")}</div></section>` : ""}
     </div>
     <section class="block">${sectionHead(t("goodToKnow"))}<div class="rows">
-      ${fact(t("updates"), t("updatesText"), `<a class="button small" href="#/changes">${t("changes")}</a>`)}
+      ${fact(t("updates"), t("updatesText"), external(`${REPO_URL}/blob/main/CHANGELOG.md`, t("changes"), "action"))}
       ${fact(t("moving"), t(onPhone ? "movingAndroid" : "movingPc"))}
-      ${fact(t("apple"), t("appleText"), `<a class="button small" href="${notesOf("0.8.1")}">${t("appleGo")}</a>`)}
+      ${fact(t("apple"), t("appleText"), external(tagOf("0.8.1"), t("appleGo"), "action"))}
     </div></section>`;
 }
 
-const PAGES = { "": homePage, screens: screensPage, get: getPage };
+function iconsPage() {
+  /** A picture of the icon at its own size, up to `most` pixels wide. */
+  const tile = (file, name, size, most = 128, kind = "") => `<a class="icon-tile${kind}" href="img/icons/${file}" title="${t("openFile")}">
+      <span class="icon-art"><img src="img/icons/${file}" width="${Math.min(size, most)}" height="${Math.min(size, most)}" alt="" loading="lazy"></span>
+      <b>${name}</b><small dir="ltr">${size} × ${size}</small>
+    </a>`;
+  const names = Object.keys(ICONS);
+  return `<div class="page-head"><h1 tabindex="-1">${t("icons")}</h1></div>
+    <p class="lead">${t("iconsLead")}</p>
+    <section class="block">${sectionHead(t("appIcon"), "", t("appIconText"))}
+      <div class="icon-grid">${[512, 256, 128, 64, 32].map((size) => tile(`icon-${size}.png`, "Kurogane", size)).join("")}</div>
+    </section>
+    <section class="block">${sectionHead(t("androidIcon"), "", t("androidIconText"))}
+      <div class="icon-grid">${tile("android-launcher.png", t("launcher"), 192)}${tile("android-round.png", t("round"), 192)}
+        ${tile("android-foreground.png", t("foreground"), 432, 128, " is-layer")}${tile("android-background.png", t("background"), 432)}${tile("android-monochrome.png", t("monochrome"), 432, 128, " is-layer")}</div>
+    </section>
+    <section class="block">${sectionHead(t("tiles"), "", t("tilesText"))}
+      <div class="icon-grid">${tile("tile-310.png", t("tile"), 310)}${tile("tile-150.png", t("tile"), 150)}${tile("tile-44.png", t("tile"), 44)}${tile("store-50.png", t("store"), 50)}</div>
+    </section>
+    <section class="block">${sectionHead(t("marks"), "", t("marksText"))}
+      <div class="mark-grid">
+        <div class="mark-tile"><div class="mark" role="img" aria-label="${t("opening")}">${marks?.opening ?? ""}</div>
+          <b>${t("opening")}</b><button type="button" class="ghost small" id="replay">${icon("refresh", 15)}${t("replay")}</button></div>
+        <div class="mark-tile"><div class="mark is-refresh" role="img" aria-label="${t("refreshMark")}">${marks?.refresh ?? ""}</div><b>${t("refreshMark")}</b></div>
+      </div>
+    </section>
+    <section class="block">${sectionHead(t("uiIcons"), "", t("uiIconsText").replace("%n", names.length))}
+      <div class="glyphs">${names.map((name) => `<button type="button" class="glyph" data-copy="${name}" title="${name}">${icon(name, 24)}<span dir="ltr">${name}</span></button>`).join("")}</div>
+    </section>`;
+}
+
+const PAGES = { "": homePage, screens: screensPage, get: getPage, icons: iconsPage };
 
 /* ------------------------------------------------------------- shell */
 
 function drawShell(at) {
   const site = (size, kind) => SITE.map(([href, key, name]) =>
     `<a${kind} href="#/${href}"${href === at ? ' aria-current="page"' : ""}>${icon(name, size)}<span>${t(key)}</span></a>`).join("");
-  const current = (key) => (key === at ? ' aria-current="page"' : "");
   document.getElementById("sidebar").innerHTML = `<div class="sidebar-group"><p>Kurogane</p>${site(18, ' class="sidebar-link"')}</div>
-    <div class="sidebar-group"><p>${t("project")}</p>${PROJECT.map(([key, name]) => `<a class="sidebar-link" href="#/${key}"${current(key)}>${icon(name)}<span>${t(key)}</span></a>`).join("")}</div>`;
-  document.getElementById("bottom").innerHTML = `${site(22, "")}<button type="button" id="more" aria-haspopup="menu" aria-expanded="false"${at in REMOTE ? ' aria-current="true"' : ""}>${icon("more", 22)}<span>${t("more")}</span></button>`;
+    <div class="sidebar-group"><p>${t("project")}</p>${GITHUB.map(([key, name, href]) => `<a class="sidebar-link" href="${href}" rel="noopener">${icon(name)}<span>${t(key)}</span></a>`).join("")}</div>`;
+  document.getElementById("bottom").innerHTML = site(22, ' class="bottom-nav-item"');
+  document.getElementById("project").innerHTML = GITHUB.map(([key, , href]) => `<a href="${href}" rel="noopener">${t(key)}</a>`).join("")
+    + `<a href="privacy.html">${t("privacy")}</a>`;
 
   for (const node of document.querySelectorAll("[data-t]")) node.textContent = t(node.dataset.t);
-  for (const node of document.querySelectorAll("[data-i]")) node.innerHTML = icon(node.dataset.i, 15);
+  for (const node of document.querySelectorAll("[data-i]")) node.innerHTML = icon(node.dataset.i, 18);
   for (const node of document.querySelectorAll("[data-label-t]")) node.setAttribute("aria-label", t(node.dataset.labelT));
 
   const dark = root.dataset.theme !== "light";
@@ -210,29 +219,56 @@ function drawShell(at) {
 
 function draw() {
   const [at, within] = route();
-  main.innerHTML = at in REMOTE ? remoteFrame(at, within) : PAGES[at]();
-  if (at in REMOTE) fillRemote(at, within);
+  if (Object.hasOwn(MOVED, at)) {
+    location.replace(MOVED[at](within));
+    return;
+  }
+  main.innerHTML = PAGES[at]();
   document.title = at ? `${t(at)} · Kurogane`
     : root.lang === "ar" ? "Kurogane: أنمي وأفلام وموسيقى في تطبيق واحد" : "Kurogane: anime, movies, series and music in one app";
   drawShell(at);
-  watchMark();
+  if (at === "icons") showMarks();
 }
 
-/** Draws the mark when it comes into view, and again on request. */
+/* ------------------------------------------------------------- marks */
+
+/** Reads the marks once, then draws the opening one when it comes into view. */
+async function showMarks() {
+  if (!marks) {
+    const read = (file) => fetch(file).then((answer) => (answer.ok ? answer.text() : "")).catch(() => "");
+    const [opening, refresh] = await Promise.all([read("mark.svg"), read("img/icons/refresh-mark.svg")]);
+    marks = { opening, refresh };
+    if (route()[0] !== "icons") return;
+    main.querySelector(".mark").innerHTML = opening;
+    main.querySelector(".mark.is-refresh").innerHTML = refresh;
+  }
+  const node = main.querySelector(".mark");
+  new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    drawMark(node);
+  }, { threshold: 0.5 }).observe(node);
+}
+
 function drawMark(node) {
   node.classList.remove("is-playing");
   void node.offsetWidth;
   node.classList.add("is-playing");
 }
 
-function watchMark() {
-  const node = main.querySelector(".mark");
-  if (!node) return;
-  new IntersectionObserver(([entry], observer) => {
-    if (!entry.isIntersecting) return;
-    observer.disconnect();
-    drawMark(node);
-  }, { threshold: 0.5 }).observe(node);
+async function copy(button) {
+  try {
+    await navigator.clipboard.writeText(button.dataset.copy);
+  } catch {
+    return;
+  }
+  const label = button.querySelector("span");
+  label.textContent = t("copied");
+  button.classList.add("is-copied");
+  setTimeout(() => {
+    label.textContent = button.dataset.copy;
+    button.classList.remove("is-copied");
+  }, 1200);
 }
 
 /* ------------------------------------------------- full-size pictures */
@@ -271,10 +307,7 @@ function closeMenu(refocus = false) {
 function openMenu(button) {
   opener = button;
   button.setAttribute("aria-expanded", "true");
-  const isMore = button.id === "more";
-  const items = isMore ? PROJECT.map(([key, name]) => `<a role="menuitem" class="with-icon" href="#/${key}">${icon(name)}${t(key)}</a>`).join("") : menu();
-  // The bottom bar is glass, which would hold a menu placed inside it.
-  (isMore ? document.body : button.parentElement).insertAdjacentHTML("beforeend", `<div class="menu" role="menu" aria-label="${t(isMore ? "more" : "allFiles")}">${items}</div>`);
+  button.parentElement.insertAdjacentHTML("beforeend", `<div class="menu" role="menu" aria-label="${t("allFiles")}">${filesMenu()}</div>`);
   document.querySelector(".menu a").focus({ preventScroll: true });
 }
 
@@ -293,6 +326,12 @@ const actions = {
   replay: () => drawMark(main.querySelector(".mark")),
 };
 
+/** Redraws the page after a choice on it, keeping the choice focused. */
+function choose(selector) {
+  draw();
+  main.querySelector(selector).focus({ preventScroll: true });
+}
+
 document.addEventListener("click", (event) => {
   const target = event.target.closest("button, a");
   // The link must still be there when the browser follows it.
@@ -302,22 +341,17 @@ document.addEventListener("click", (event) => {
   }
   const wasOpen = closeMenu() && opener === target;
   if (!target || viewer.contains(target)) return;
-  const { full, kind, anchor, remote, system: wanted } = target.dataset;
-  if (target.id === "files" || target.id === "more") {
+  const { full, kind, copy: name, system: wanted } = target.dataset;
+  if (target.id === "files") {
     if (!wasOpen) openMenu(target);
-  } else if (remote) pressRemote(remote, () => fillRemote(...route()));
-  else if (anchor) {
-    event.preventDefault();
-    document.getElementById(anchor)?.scrollIntoView({ behavior: "smooth" });
   } else if (full) openViewer(target);
+  else if (name) copy(target);
   else if (wanted) {
     chosen = wanted;
-    draw();
-    main.querySelector(`[data-system="${wanted}"]`).focus({ preventScroll: true });
+    choose(`[data-system="${wanted}"]`);
   } else if (kind) {
     shown = kind;
-    draw();
-    main.querySelector(`[data-kind="${kind}"]`).focus({ preventScroll: true });
+    choose(`[data-kind="${kind}"]`);
   } else if (target.classList.contains("skip-link")) {
     event.preventDefault();
     main.focus();
@@ -362,11 +396,11 @@ viewer.addEventListener("close", () => pictures[open]?.focus());
 addEventListener("hashchange", () => {
   draw();
   scrollTo(0, 0);
-  main.querySelector("h1").focus({ preventScroll: true });
+  main.querySelector("h1")?.focus({ preventScroll: true });
 });
 
-mark = await fetch("mark.svg").then((answer) => (answer.ok ? answer.text() : "")).catch(() => "");
 draw();
+// Only the home and download pages show releases; they redraw if GitHub has newer ones.
 loadReleases().then((changed) => {
-  if (changed && !(route()[0] in REMOTE) && !document.querySelector(".menu") && !viewer.open) draw();
+  if (changed && ["", "get"].includes(route()[0]) && !document.querySelector(".menu") && !viewer.open) draw();
 }, (error) => console.warn("Showing the last known releases", error));
