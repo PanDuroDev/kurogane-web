@@ -134,6 +134,8 @@ h1 { font-size: var(--font-size-page); font-weight: 700; letter-spacing: -.01em;
 .row-copy b { font-size: var(--font-size-sm); font-weight: 600; }
 .row-copy span { color: var(--muted); font-size: var(--font-size-sm); line-height: 1.5; }
 .row-copy code { font: var(--font-size-xs)/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; direction: ltr; unicode-bidi: isolate; }
+.row-copy .command { display: block; width: fit-content; max-width: 100%; margin-block: 6px; padding: 5px 10px; border-radius: var(--radius-control); background: var(--panel); color: var(--text); user-select: all; }
+.row-copy span a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 
 /* ---------- screenshots ---------- */
 .gallery { display: grid; gap: var(--space-5) 20px; }
