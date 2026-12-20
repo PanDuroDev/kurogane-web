@@ -126,6 +126,19 @@ function steps(file) {
   return `<ol class="steps">${[1, 2, 3].map((at) => `<li>${t(`${chosen}Step${at}`).replace("%", command)}</li>`).join("")}</ol>`;
 }
 
+/** Which Linux file to pick, and the two things a distribution may leave out. */
+function linuxNotes() {
+  const command = (text) => `<code class="command" dir="ltr">${text}</code>`;
+  const fill = (text, ...parts) => parts.reduce((all, part, at) => all.replace(`%${at + 1}`, part), text);
+  const appImage = filesOf("linux").find(({ name }) => name.endsWith(".AppImage"))?.name ?? "Kurogane.AppImage";
+  const note = (title, text) => `<div class="row"><div class="row-copy"><b>${title}</b><span>${text}</span></div></div>`;
+  return `<section class="block">${sectionHead(t("onLinux"))}<div class="rows">
+      ${note(t("whichFile"), t("whichFileText"))}
+      ${note(t("fedora"), fill(t("fedoraText"), `<a href="https://rpmfusion.org/Configuration" rel="noopener">RPM Fusion</a>`, command("sudo dnf install gstreamer1-plugin-libav")))}
+      ${note(t("fuse"), fill(t("fuseText"), command("sudo apt install libfuse2"), command("sudo apt install libfuse2t64"), command(`./${appImage} --appimage-extract-and-run`)))}
+    </div></section>`;
+}
+
 function getPage() {
   const [file, ...others] = filesOf(chosen);
   const date = latest.find(({ version }) => version === release.version)?.date;
@@ -151,6 +164,7 @@ function getPage() {
       <section class="block">${sectionHead(t("install"))}${steps(file)}</section>
       ${others.length ? `<section class="block">${sectionHead(t("otherFiles"))}<div class="rows">${others.map(row).join("")}</div></section>` : ""}
     </div>
+    ${chosen === "linux" ? linuxNotes() : ""}
     <section class="block">${sectionHead(t("goodToKnow"))}<div class="rows">
       ${fact(t("updates"), t("updatesText"), external(`${REPO_URL}/blob/main/CHANGELOG.md`, t("changes"), "action"))}
       ${fact(t("moving"), t(onPhone ? "movingAndroid" : "movingPc"))}
