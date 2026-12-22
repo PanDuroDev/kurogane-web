@@ -10,7 +10,7 @@ export const TEXT = {
     tagline: "Search eight providers at once, go on where you stopped, and keep episodes and songs for when you're offline. Free, with no account to create online.",
     downloadFor: "Download for", download: "Download", allFiles: "Other files", runsOn: "For Windows, Android and Linux.",
     features: "What it does", allScreens: "All screenshots", latest: "Latest releases", onGitHub: "All releases on GitHub",
-    screensLead: "Taken in the app itself, with its real content. Open a picture to see it in full size.",
+    screensLead: "Taken in the app itself, with its real content. Press a picture to see it larger.",
     previous: "Previous picture", next: "Next picture", enlarge: "Open the full-size picture:", close: "Close",
     computer: "Computer", phone: "Phone", kind: "Device", system: "System",
     getLead: "Choose your system. Files come straight from the project's releases on GitHub.",
@@ -41,7 +41,7 @@ export const TEXT = {
     opening: "Opening animation", refreshMark: "Pull to refresh", replay: "Play again",
     uiIcons: "Interface icons", uiIconsText: "The %n icons the app draws, from MingCute (Apache-2.0). Press one to copy its name.",
     launcher: "Launcher", round: "Round", foreground: "Mark", background: "Background", monochrome: "One colour",
-    tile: "Tile", store: "Store", copied: "Copied", openFile: "Open the file",
+    tile: "Tile", store: "Store", copied: "Copied",
   },
   ar: {
     skip: "انتقل إلى المحتوى", site: "صفحات الموقع", home: "الرئيسية", screens: "صور التطبيق", get: "التحميل", icons: "الأيقونات",
@@ -53,7 +53,7 @@ export const TEXT = {
     tagline: "ابحث في ثمانية مصادر دفعة واحدة، وأكمل من حيث توقفت، واحفظ الحلقات والأغاني لتشغيلها بلا إنترنت. مجاني، ولا يحتاج حسابًا على الإنترنت.",
     downloadFor: "حمّل لنظام", download: "تحميل", allFiles: "ملفات أخرى", runsOn: "لأنظمة ويندوز وأندرويد ولينكس.",
     features: "ماذا يقدم", allScreens: "كل الصور", latest: "آخر الإصدارات", onGitHub: "كل الإصدارات على GitHub",
-    screensLead: "مأخوذة من التطبيق نفسه بمحتواه الحقيقي. افتح أي صورة لتراها بحجمها الكامل.",
+    screensLead: "مأخوذة من التطبيق نفسه بمحتواه الحقيقي. اضغط أي صورة لتراها أكبر.",
     previous: "الصورة السابقة", next: "الصورة التالية", enlarge: "افتح الصورة بحجمها الكامل:", close: "إغلاق",
     computer: "الكمبيوتر", phone: "الهاتف", kind: "الجهاز", system: "النظام",
     getLead: "اختر نظامك. الملفات تأتي مباشرة من إصدارات المشروع على GitHub.",
@@ -84,7 +84,7 @@ export const TEXT = {
     opening: "حركة الافتتاح", refreshMark: "اسحب للتحديث", replay: "أعد التشغيل",
     uiIcons: "أيقونات الواجهة", uiIconsText: "الأيقونات الـ%n التي يرسمها التطبيق، من MingCute (رخصة Apache-2.0). اضغط أيقونة لنسخ اسمها.",
     launcher: "المشغّل", round: "دائرية", foreground: "العلامة", background: "الخلفية", monochrome: "لون واحد",
-    tile: "مربع", store: "المتجر", copied: "نُسخ", openFile: "افتح الملف",
+    tile: "مربع", store: "المتجر", copied: "نُسخ",
   },
 };
 

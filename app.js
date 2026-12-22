@@ -6,6 +6,7 @@ import { day, esc, icon, megabytes, t } from "./ui.js";
 const root = document.documentElement;
 const main = document.getElementById("main");
 const viewer = document.getElementById("viewer");
+const small = matchMedia("(max-width: 860px)");
 const system = visitorSystem();
 const SYSTEMS = ["windows", "android", "linux"];
 /** The site's pages: address, name, icon. */
@@ -93,9 +94,9 @@ function homePage() {
       </div>
       <p class="note">${t("version")} ${release.version}. ${t("runsOn")}</p>
     </section>
-    <a class="showcase" href="#/screens" aria-label="${t("allScreens")}">
+    <button type="button" class="showcase" data-full="img/${small.matches ? "p" : "d"}-home.webp" data-label="${SCREENS[0][root.lang][0]}" data-about="${SCREENS[0][root.lang][1]}" aria-label="${t("enlarge")} ${SCREENS[0][root.lang][0]}">
       <picture><source media="(max-width: 860px)" srcset="img/p-home-small.webp"><img src="img/d-home-small.webp" width="1440" height="900" alt="" fetchpriority="high"></picture>
-    </a>
+    </button>
     <section class="block">${sectionHead(t("features"), `<a class="ghost small" href="#/screens">${t("allScreens")}</a>`)}
       <div class="cards">${FEATURES.map(({ icon: name, [root.lang]: [title, text] }) => `<article class="card">
         <span class="card-icon">${icon(name, 20)}</span><h3>${title}</h3><p>${text}</p></article>`).join("")}</div>
@@ -172,7 +173,7 @@ function getPage() {
 
 function iconsPage() {
   /** A picture of the icon at its own size, up to `most` pixels wide. */
-  const tile = (file, name, size, most = 128, kind = "") => `<a class="icon-tile${kind}" href="img/icons/${file}?v=2" title="${t("openFile")}">
+  const tile = (file, name, size, most = 128, kind = "") => `<a class="icon-tile${kind}" href="img/icons/${file}?v=2" data-full="img/icons/${file}?v=2" data-label="${name}" data-about="${size} × ${size}">
       <span class="icon-art"><img src="img/icons/${file}?v=2" width="${Math.min(size, most)}" height="${Math.min(size, most)}" alt="" loading="lazy"></span>
       <b>${name}</b><small dir="ltr">${size} × ${size}</small>
     </a>`;
@@ -291,16 +292,25 @@ let open = 0;
 function showPicture(at) {
   open = (at + pictures.length) % pictures.length;
   const { full, label, about: text } = pictures[open].dataset;
-  const image = viewer.querySelector("img");
+  const image = viewer.querySelector(".viewer-stage img");
   image.src = full;
   image.alt = label;
-  document.getElementById("viewer-name").innerHTML = `<b>${label}</b><span>${text}</span><small dir="ltr">${open + 1} / ${pictures.length}</small>`;
+  image.classList.toggle("is-layer", pictures[open].classList.contains("is-layer"));
+  document.getElementById("viewer-name").innerHTML = `<b>${label}</b><span>${text}</span>`;
+  for (const [index, thumb] of [...viewer.querySelectorAll(".viewer-strip button")].entries()) {
+    thumb.toggleAttribute("aria-current", index === open);
+    if (index === open) thumb.scrollIntoView({ block: "nearest", inline: "center" });
+  }
 }
 
+/** Opens a picture in a window over the page, with a strip of the page's other pictures. */
 function openViewer(button) {
   pictures = [...main.querySelectorAll("[data-full]")];
-  showPicture(pictures.indexOf(button));
+  viewer.classList.toggle("is-single", pictures.length < 2);
+  viewer.querySelector(".viewer-strip").innerHTML = pictures.map((one, index) =>
+    `<button type="button" data-at="${index}" aria-label="${one.dataset.label}, ${one.dataset.about}"${one.classList.contains("is-layer") ? ' class="is-layer"' : ""}><img src="${one.querySelector("img").getAttribute("src")}" alt=""></button>`).join("");
   viewer.showModal();
+  showPicture(pictures.indexOf(button));
 }
 
 /* ----------------------------------------------------------- actions */
@@ -356,7 +366,12 @@ document.addEventListener("click", (event) => {
   const { full, kind, copy: name, system: wanted } = target.dataset;
   if (target.id === "files") {
     if (!wasOpen) openMenu(target);
-  } else if (full) openViewer(target);
+  } else if (full) {
+    // A new tab, when that is what was asked for.
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    openViewer(target);
+  }
   else if (name) copy(target);
   else if (wanted) {
     chosen = wanted;
@@ -382,9 +397,10 @@ document.addEventListener("keydown", (event) => {
 });
 
 viewer.addEventListener("click", (event) => {
-  const step = event.target.closest("[data-step]")?.dataset.step;
+  const { step, at } = event.target.closest("button")?.dataset ?? {};
   if (step) showPicture(open + Number(step));
-  else viewer.close();
+  else if (at) showPicture(Number(at));
+  else if (event.target === viewer || event.target.closest("[data-close]")) viewer.close();
 });
 viewer.addEventListener("keydown", (event) => {
   const forward = root.dir === "rtl" ? "ArrowLeft" : "ArrowRight";
@@ -392,14 +408,14 @@ viewer.addEventListener("keydown", (event) => {
 });
 /** A finger drawn sideways turns to the next picture. */
 let from = null;
-viewer.addEventListener("touchstart", ({ touches }) => {
-  from = touches.length === 1 ? touches[0].clientX : null;
+viewer.addEventListener("touchstart", ({ touches, target }) => {
+  from = touches.length === 1 && !target.closest(".viewer-strip") ? touches[0].clientX : null;
 }, { passive: true });
 viewer.addEventListener("touchend", (event) => {
   if (from === null) return;
   const moved = event.changedTouches[0].clientX - from;
   if (Math.abs(moved) < 50) return;
-  // Or the press that follows would close the picture.
+  // Or the press that follows would act on what is under the finger.
   event.preventDefault();
   showPicture(open + ((moved < 0) === (root.dir !== "rtl") ? 1 : -1));
 });
