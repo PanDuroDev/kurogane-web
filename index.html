@@ -9,19 +9,19 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Kurogane">
 <meta property="og:description" content="Anime, movies, series and music in one app, for Windows, Android and Linux.">
-<meta property="og:image" content="https://pandurodev.github.io/kurogane-web/img/share.jpg">
+<meta property="og:image" content="https://pandurodev.github.io/kurogane-web/img/share.jpg?v=2">
 <meta property="og:url" content="https://pandurodev.github.io/kurogane-web/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="img/icon-64.png">
-<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="icon" type="image/png" href="img/icon-64.png?v=2">
+<link rel="apple-touch-icon" href="img/icon.png?v=2">
 <!-- The version keeps a browser from mixing old files with new ones: change every "v=" when publishing. -->
-<link rel="stylesheet" href="style.css?v=2026-12-20-1">
+<link rel="stylesheet" href="style.css?v=2026-12-23-1">
 <script type="importmap">
 { "imports": {
-  "./icons.js": "./icons.js?v=2026-12-20-1",
-  "./release.js": "./release.js?v=2026-12-20-1",
-  "./text.js": "./text.js?v=2026-12-20-1",
-  "./ui.js": "./ui.js?v=2026-12-20-1"
+  "./icons.js": "./icons.js?v=2026-12-23-1",
+  "./release.js": "./release.js?v=2026-12-23-1",
+  "./text.js": "./text.js?v=2026-12-23-1",
+  "./ui.js": "./ui.js?v=2026-12-23-1"
 } }
 </script>
 <script>
@@ -32,7 +32,11 @@ try {
   d.lang = lang; d.dir = lang === "ar" ? "rtl" : "ltr";
 } catch {}
 </script>
-<script type="module" src="app.js?v=2026-12-20-1"></script>
+<link rel="modulepreload" href="icons.js?v=2026-12-23-1">
+<link rel="modulepreload" href="release.js?v=2026-12-23-1">
+<link rel="modulepreload" href="text.js?v=2026-12-23-1">
+<link rel="modulepreload" href="ui.js?v=2026-12-23-1">
+<script type="module" src="app.js?v=2026-12-23-1"></script>
 </head>
 <body>
 <a class="skip-link" href="#main" data-t="skip">Skip to main content</a>
@@ -40,7 +44,7 @@ try {
   <aside class="app-sidebar"><nav class="sidebar-groups" id="sidebar" data-label-t="site"></nav></aside>
   <div class="app-main">
     <header class="topbar">
-      <a class="brand" href="#/"><img src="img/icon-64.png" width="26" height="26" alt=""><span>Kurogane</span></a>
+      <a class="brand" href="#/"><img src="img/icon-64.png?v=2" width="26" height="26" alt=""><span>Kurogane</span></a>
       <div class="topbar-actions">
         <button type="button" class="round" id="lang"></button>
         <button type="button" class="round" id="theme"></button>

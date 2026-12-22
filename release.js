@@ -17,18 +17,18 @@ const FRESH = 6 * 60 * 60 * 1000;
 const LISTED = 4;
 
 const KNOWN = {
-  version: "1.4.1",
+  version: "2.0.0",
   files: [
-    ["Kurogane_1.4.1_x64-setup.exe", 6213311],
-    ["Kurogane_1.4.1_x64_en-US.msi", 8011776],
-    ["Kurogane_1.4.1_arm64-v8a.apk", 42283597],
-    ["Kurogane_1.4.1_armeabi-v7a.apk", 33349401],
-    ["Kurogane_1.4.1_x86_64.apk", 43869177],
-    ["Kurogane_1.4.1_x86.apk", 42794573],
-    ["Kurogane_1.4.1_amd64.AppImage", 154679800],
-    ["Kurogane_1.4.1_amd64.deb", 8492484],
-    ["Kurogane-1.4.1-1.x86_64.rpm", 8497426],
-  ].map(([name, size]) => ({ name, size, url: `${REPO_URL}/releases/download/v1.4.1/${name}` })),
+    ["Kurogane_2.0.0_x64-setup.exe", 5993376],
+    ["Kurogane_2.0.0_x64_en-US.msi", 7806976],
+    ["Kurogane_2.0.0_arm64-v8a.apk", 41893353],
+    ["Kurogane_2.0.0_armeabi-v7a.apk", 32927365],
+    ["Kurogane_2.0.0_x86_64.apk", 43494497],
+    ["Kurogane_2.0.0_x86.apk", 42452417],
+    ["Kurogane_2.0.0_amd64.AppImage", 154724856],
+    ["Kurogane_2.0.0_amd64.deb", 8548728],
+    ["Kurogane-2.0.0-1.x86_64.rpm", 8553118],
+  ].map(([name, size]) => ({ name, size, url: `${REPO_URL}/releases/download/v2.0.0/${name}` })),
 };
 
 /** In the order shown; the first of each system is the one to recommend. */
@@ -56,10 +56,10 @@ const sort = ({ version, files }) => ({
 export let release = sort(KNOWN);
 /** The newest releases, for the list. */
 export let latest = [
-  { version: "1.4.1", date: "2026-12-18" },
-  { version: "1.4.0", date: "2026-12-18" },
-  { version: "1.3.0", date: "2026-12-17" },
-  { version: "1.2.1", date: "2026-12-17" },
+  { version: "2.0.0", date: "2026-12-22" },
+  { version: "1.9.0", date: "2026-12-22" },
+  { version: "1.8.0", date: "2026-12-22" },
+  { version: "1.7.0", date: "2026-12-22" },
 ];
 
 const versionOf = ({ tag_name: tag }) => tag.replace(/^v/, "");
@@ -100,7 +100,8 @@ function kept() {
 
 /** What GitHub was last asked, used at once so the page is right from the start. */
 const before = kept();
-use(before?.data);
+// An answer kept from before this page's own release would show an older one.
+if (before?.data?.[0]?.version.localeCompare(KNOWN.version, "en", { numeric: true }) >= 0) use(before.data);
 
 let asking = null;
 

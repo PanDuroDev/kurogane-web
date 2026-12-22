@@ -39,6 +39,8 @@ main:focus, h1:focus { outline: none; }
 svg { display: block; flex: none; }
 .i { display: contents; }
 [dir="auto"] { unicode-bidi: plaintext; text-align: start; }
+/* An English line keeps its order but stays on the side of the Arabic page. */
+[dir="rtl"] [dir="auto"] { text-align: right; }
 [dir="rtl"] :is(.row.is-link, .ghost, .action) > svg:last-child { transform: scaleX(-1); }
 .skip-link { position: fixed; inset-block-start: -60px; inset-inline-start: 12px; z-index: 99; padding: 10px 16px; border-radius: var(--radius-control); background: var(--accent); color: #fff; }
 .skip-link:focus { inset-block-start: 12px; }
@@ -138,7 +140,7 @@ h1 { font-size: var(--font-size-page); font-weight: 700; letter-spacing: -.01em;
 .row-copy span a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 
 /* ---------- screenshots ---------- */
-.gallery { display: grid; gap: var(--space-5) 20px; }
+.gallery { display: grid; gap: var(--space-5) 20px; margin-top: 24px; }
 .gallery.is-pc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .gallery.is-phone { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
 .shot, .phone { display: block; width: 100%; cursor: zoom-in; }
@@ -171,15 +173,16 @@ figcaption span { color: var(--muted); font-size: var(--font-size-sm); }
 .icon-art { display: grid; place-items: center; width: 128px; height: 128px; margin-bottom: var(--space-2); }
 /* Layers drawn on nothing: a check shows where they are see-through. */
 .is-layer .icon-art { border-radius: var(--radius-control); background: repeating-conic-gradient(color-mix(in srgb, var(--text) 9%, transparent) 0 25%, transparent 0 50%) 0 0 / 16px 16px; }
+/* The layers are white: on the light theme they need a dark ground. */
+:root[data-theme="light"] .is-layer .icon-art { background-color: #6e6e76; }
 .icon-tile b { font-size: var(--font-size-sm); font-weight: 600; }
 .icon-tile small { color: var(--muted); font-size: var(--font-size-xs); }
 .mark-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 .mark-tile { display: grid; justify-items: center; align-content: center; gap: var(--space-3); min-height: 300px; padding: var(--space-5); border-radius: var(--radius-surface); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 .mark-tile b { font-size: var(--font-size-sm); font-weight: 600; }
-.mark { width: 160px; aspect-ratio: 1; color: var(--mark-ink); }
+.mark { width: 160px; aspect-ratio: 1; }
 .mark svg { width: 100%; height: auto; overflow: visible; }
 .mark.is-refresh { width: 120px; color: var(--accent); }
-.is-refresh svg > :not(.pull-ghost) { display: none; }
 .glyphs { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: var(--space-2); }
 .glyph { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-4) var(--space-1) 10px; border-radius: var(--radius-card); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); transition: background var(--motion-fast) ease; }
 .glyph svg { color: var(--text); }
@@ -189,32 +192,22 @@ figcaption span { color: var(--muted); font-size: var(--font-size-sm); }
 .glyph.is-copied span { color: var(--accent-text); font-weight: 600; }
 
 /* ---------- the app's opening animation (src/styles/shell/splash.css) ---------- */
-:root { --mark-ink: #fff; --ring: #8fd8ff; --t1: #fff; --t2: #d3f0ff; --t3: #5fc3ff; --t4: #0a5cff; }
-:root[data-theme="light"] { --mark-ink: #0a1e4a; --ring: #0a84ff; --t1: #0a1e4a; --t2: #0b4bc4; --t3: #1482ff; --t4: #4cc8ff; }
-.splash-tone-1 { stop-color: var(--t1); } .splash-tone-2 { stop-color: var(--t2); } .splash-tone-3 { stop-color: var(--t3); } .splash-tone-4 { stop-color: var(--t4); }
-.splash-stem, .splash-ribbon { stroke-dasharray: 1 2; }
-.splash-ring { stroke: var(--ring); opacity: 0; }
-.splash-head, .splash-sheen { opacity: 0; }
-.is-playing .splash-mark { transform-origin: 512px 542px; animation: kick .7s cubic-bezier(.2, .7, .2, 1) 1.16s both; }
-.is-playing .splash-stem { animation: draw .5s cubic-bezier(.3, 0, .1, 1) .02s both, cap .16s ease-out .02s both; }
-.is-playing .splash-ribbon { animation: draw 1.02s cubic-bezier(.5, .02, .14, 1) .2s both, cap .14s ease-out .2s both; }
-.is-playing .splash-head { stroke-dasharray: .06 2; animation: head 1.02s cubic-bezier(.5, .02, .14, 1) .2s both, glow 1.15s linear .2s both; }
-.is-playing .splash-lean { transform-origin: 224px 809px; animation: lean .62s ease-out .46s both; }
-.is-playing .splash-flood { transform-origin: 262px 549px; animation: flood .85s cubic-bezier(.3, .15, .3, 1) .5s both; }
-.is-playing .splash-play { transform-origin: 573px 546px; animation: pop .6s cubic-bezier(.34, 1.56, .64, 1) 1.04s both, appear .06s linear 1.04s both; }
-.is-playing .splash-ring { transform-origin: 573px 546px; animation: ring .75s cubic-bezier(.1, .7, .3, 1) 1.12s both; }
-.is-playing .splash-sheen { opacity: 1; animation: sheen .75s cubic-bezier(.45, 0, .35, 1) 1.4s both; }
-@keyframes appear { from { opacity: 0; } }
-@keyframes kick { 22% { transform: scale(.955); } 60% { transform: scale(1.01); } }
-@keyframes lean { 26% { transform: rotate(-3.2deg); } 60% { transform: rotate(.9deg); } }
-@keyframes flood { from { transform: scale(0); } }
-@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes cap { from { stroke-width: 0; } }
-@keyframes head { from { stroke-dashoffset: .06; } to { stroke-dashoffset: -.94; } }
-@keyframes glow { 0%, 100% { opacity: 0; } 12%, 55% { opacity: .95; } }
-@keyframes pop { from { transform: scale(0) rotate(-40deg); } }
-@keyframes ring { 0% { opacity: 0; transform: scale(.6); } 15% { opacity: .75; } 100% { opacity: 0; stroke-width: 1; transform: scale(2); } }
-@keyframes sheen { from { transform: translateX(-420px); } to { transform: translateX(1250px); } }
+:root { --tone-1: #c4ecff; --tone-2: #5cc0ff; --tone-3: #2a6bff; --tone-4: #3a3df0; --tone-5: #6d45fb; --edge-1: #fff; --edge-2: #9fc4ff; }
+:root[data-theme="light"] { --tone-1: #63c1ff; --tone-2: #2492ff; --tone-3: #0a55f0; --tone-4: #3a34e0; --tone-5: #6236f5; --edge-1: #a9deff; --edge-2: #2f6cf0; }
+.splash-tone-1 { stop-color: var(--tone-1); } .splash-tone-2 { stop-color: var(--tone-2); } .splash-tone-3 { stop-color: var(--tone-3); } .splash-tone-4 { stop-color: var(--tone-4); } .splash-tone-5 { stop-color: var(--tone-5); }
+.splash-edge-1 { stop-color: var(--edge-1); } .splash-edge-2 { stop-color: var(--edge-2); }
+/* --shut is where a piece sits in the closed disc. */
+.splash-left { --shut: 21px 0px; } .splash-top { --shut: -21px 10px; } .splash-low { --shut: -21px -10px; } .splash-gate { --shut: -21px 6px; }
+.splash-disc { transform-origin: 512px 512px; } .splash-piece { transform-origin: 439.6px 512px; }
+.is-playing .splash-disc { animation: turn .85s cubic-bezier(.2, .75, .25, 1) .04s both, come .6s cubic-bezier(.25, 1.25, .45, 1) .04s both; }
+.is-playing .splash-piece { animation: part .42s cubic-bezier(.3, 1.5, .6, 1) .44s both; }
+.is-playing .splash-gate { animation: part .42s cubic-bezier(.3, 1.5, .6, 1) .5s both, gate .56s cubic-bezier(.3, 1.4, .5, 1) .64s both; }
+.is-playing .splash-light { animation: light .55s cubic-bezier(.4, 0, .5, 1) 1.06s both; }
+@keyframes turn { from { rotate: -70deg; } }
+@keyframes come { from { opacity: 0; scale: .2; } 45% { opacity: 1; } }
+@keyframes part { from { translate: var(--shut); } }
+@keyframes gate { from { rotate: -36deg; } }
+@keyframes light { from { translate: 0px 0px; } to { translate: 1360px 0px; } }
 
 /* ---------- full-size picture ---------- */
 #viewer { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(0, 0, 0, .9); }
@@ -272,5 +265,5 @@ figcaption span { color: var(--muted); font-size: var(--font-size-sm); }
   .menu { position: fixed; inset: auto 12px calc(88px + env(safe-area-inset-bottom)); width: auto; max-width: 520px; max-height: 60dvh; margin-inline: auto; transform-origin: bottom; }
 }
 @media (max-width: 560px) { .cards { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 400px) { .brand span { display: none; } }
+@media (max-width: 400px) { .brand span { display: none; } .intro .menu-wrap, .intro .menu-wrap .ghost { flex: 1; width: 100%; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

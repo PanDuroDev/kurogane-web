@@ -84,7 +84,7 @@ function about(version, line) {
 function homePage() {
   const [file] = filesOf(system);
   return `<section class="intro">
-      <img class="intro-icon" src="img/icon.png" width="512" height="512" alt="">
+      <img class="intro-icon" src="img/icon.png?v=2" width="512" height="512" alt="">
       <h1 tabindex="-1">${t("headline")}</h1>
       <p class="lead">${t("tagline")}</p>
       <div class="actions">
@@ -94,7 +94,7 @@ function homePage() {
       <p class="note">${t("version")} ${release.version}. ${t("runsOn")}</p>
     </section>
     <a class="showcase" href="#/screens" aria-label="${t("allScreens")}">
-      <picture><source media="(max-width: 860px)" srcset="img/p-home-small.webp"><img src="img/d-home-small.webp" width="1440" height="900" alt="" decoding="async"></picture>
+      <picture><source media="(max-width: 860px)" srcset="img/p-home-small.webp"><img src="img/d-home-small.webp" width="1440" height="900" alt="" fetchpriority="high"></picture>
     </a>
     <section class="block">${sectionHead(t("features"), `<a class="ghost small" href="#/screens">${t("allScreens")}</a>`)}
       <div class="cards">${FEATURES.map(({ icon: name, [root.lang]: [title, text] }) => `<article class="card">
@@ -114,10 +114,7 @@ function screensPage() {
     <figcaption><b>${one[root.lang][0]}</b><span>${one[root.lang][1]}</span></figcaption></figure>`;
   return `<div class="page-head"><h1 tabindex="-1">${t("screens")}</h1>${chips(t("kind"), [["pc", t("computer")], ["phone", t("phone")]], shown, "kind")}</div>
     <p class="lead">${t("screensLead")}</p>
-    ${SCREENS.map(([group, all]) => {
-      const list = all.filter(({ phone }) => phone || onPc);
-      return list.length ? `<section class="block">${sectionHead(t(group))}<div class="gallery is-${shown}">${list.map(figure).join("")}</div></section>` : "";
-    }).join("")}`;
+    <div class="gallery is-${shown}">${SCREENS.map(figure).join("")}</div>`;
 }
 
 /** What to do with the file, in order. */
@@ -151,7 +148,7 @@ function getPage() {
   return `<div class="page-head"><h1 tabindex="-1">${t("get")}</h1>${chips(t("system"), SYSTEMS.map((name) => [name, t(name)]), chosen, "system")}</div>
     <p class="lead">${t(system === "apple" ? "appleNote" : "getLead")}</p>
     <section class="offer">
-      <img src="img/icon.png" width="64" height="64" alt="">
+      <img src="img/icons/icon-128.png?v=2" width="64" height="64" alt="">
       <div class="offer-copy">
         <h2>${t("appFor")} ${t(chosen)}</h2>
         <p>${t(`${chosen}Text`)}</p>
@@ -169,13 +166,14 @@ function getPage() {
       ${fact(t("updates"), t("updatesText"), external(`${REPO_URL}/blob/main/CHANGELOG.md`, t("changes"), "action"))}
       ${fact(t("moving"), t(onPhone ? "movingAndroid" : "movingPc"))}
       ${fact(t("apple"), t("appleText"), external(tagOf("0.8.1"), t("appleGo"), "action"))}
+      ${fact(t("license"), t("licenseText"), external(`${REPO_URL}/blob/main/LICENSE.md`, t("licenseGo"), "action"))}
     </div></section>`;
 }
 
 function iconsPage() {
   /** A picture of the icon at its own size, up to `most` pixels wide. */
-  const tile = (file, name, size, most = 128, kind = "") => `<a class="icon-tile${kind}" href="img/icons/${file}" title="${t("openFile")}">
-      <span class="icon-art"><img src="img/icons/${file}" width="${Math.min(size, most)}" height="${Math.min(size, most)}" alt="" loading="lazy"></span>
+  const tile = (file, name, size, most = 128, kind = "") => `<a class="icon-tile${kind}" href="img/icons/${file}?v=2" title="${t("openFile")}">
+      <span class="icon-art"><img src="img/icons/${file}?v=2" width="${Math.min(size, most)}" height="${Math.min(size, most)}" alt="" loading="lazy"></span>
       <b>${name}</b><small dir="ltr">${size} × ${size}</small>
     </a>`;
   const names = Object.keys(ICONS);
@@ -250,7 +248,7 @@ function draw() {
 async function showMarks() {
   if (!marks) {
     const read = (file) => fetch(file).then((answer) => (answer.ok ? answer.text() : "")).catch(() => "");
-    const [opening, refresh] = await Promise.all([read("mark.svg"), read("img/icons/refresh-mark.svg")]);
+    const [opening, refresh] = await Promise.all([read("mark.svg?v=2"), read("img/icons/refresh-mark.svg?v=2")]);
     marks = { opening, refresh };
     if (route()[0] !== "icons") return;
     main.querySelector(".mark").innerHTML = opening;

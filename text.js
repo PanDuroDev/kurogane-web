@@ -7,11 +7,10 @@ export const TEXT = {
     toLight: "Use the light theme", toDark: "Use the dark theme", language: "العربية",
     version: "Version", newest: "Newest", comma: ",", mb: "MB",
     headline: "Anime, movies, series and music in one app",
-    tagline: "Search six providers at once, go on where you stopped, and keep episodes and songs for when you're offline. Free, with no account to create online.",
+    tagline: "Search eight providers at once, go on where you stopped, and keep episodes and songs for when you're offline. Free, with no account to create online.",
     downloadFor: "Download for", download: "Download", allFiles: "Other files", runsOn: "For Windows, Android and Linux.",
     features: "What it does", allScreens: "All screenshots", latest: "Latest releases", onGitHub: "All releases on GitHub",
     screensLead: "Taken in the app itself, with its real content. Open a picture to see it in full size.",
-    groupWatch: "Find and watch", groupMusic: "Music", groupLibrary: "Your library", groupSettings: "Settings",
     previous: "Previous picture", next: "Next picture", enlarge: "Open the full-size picture:", close: "Close",
     computer: "Computer", phone: "Phone", kind: "Device", system: "System",
     getLead: "Choose your system. Files come straight from the project's releases on GitHub.",
@@ -22,6 +21,7 @@ export const TEXT = {
     arm64: "Most phones (arm64)", armv7: "Older 32-bit phones", x64: "Emulators and Chromebooks (x86_64)", x86: "Older emulators (x86)",
     appimage: "AppImage, for most distributions", deb: "Ubuntu, Debian and Mint", rpm: "Fedora and openSUSE",
     apple: "Mac, iPhone and iPad", appleText: "New versions are paused. Version 0.8.1 was the last one with files for them.", appleGo: "Open 0.8.1",
+    license: "Open source", licenseText: "Under the MIT license: use the code, change it and share it, as long as its notice stays.", licenseGo: "License",
     appleNote: "There is no new version for this device. These are the files for the others.",
     appFor: "Kurogane for", install: "Install it", otherFiles: "Other files", goodToKnow: "Good to know",
     windowsStep1: "Open the file when it has downloaded.", windowsStep2: "If Windows says it protected your PC, choose More info, then Run anyway. It says this because the app has no paid certificate.", windowsStep3: "Follow the installer, then open Kurogane from the Start menu.",
@@ -37,7 +37,7 @@ export const TEXT = {
     appIcon: "App icon", appIconText: "The icon on Windows, Linux and the installer, from 512 pixels down to 32.",
     androidIcon: "Android", androidIconText: "The launcher icon, and the layers Android puts together: the mark, the background, and the one-colour mark for themed icons.",
     tiles: "Windows tiles", tilesText: "The squares Windows uses on Start and in the Store.",
-    marks: "Marks", marksText: "Drawn in the app as lines, so they take any colour.",
+    marks: "Marks", marksText: "A disc in four pieces, and the gaps between them draw a K.",
     opening: "Opening animation", refreshMark: "Pull to refresh", replay: "Play again",
     uiIcons: "Interface icons", uiIconsText: "The %n icons the app draws, from MingCute (Apache-2.0). Press one to copy its name.",
     launcher: "Launcher", round: "Round", foreground: "Mark", background: "Background", monochrome: "One colour",
@@ -50,11 +50,10 @@ export const TEXT = {
     toLight: "استخدم المظهر الفاتح", toDark: "استخدم المظهر الداكن", language: "English",
     version: "الإصدار", newest: "الأحدث", comma: "،", mb: "م.ب",
     headline: "أنمي وأفلام ومسلسلات وموسيقى في تطبيق واحد",
-    tagline: "ابحث في ستة مصادر دفعة واحدة، وأكمل من حيث توقفت، واحفظ الحلقات والأغاني لتشغيلها بلا إنترنت. مجاني، ولا يحتاج حسابًا على الإنترنت.",
+    tagline: "ابحث في ثمانية مصادر دفعة واحدة، وأكمل من حيث توقفت، واحفظ الحلقات والأغاني لتشغيلها بلا إنترنت. مجاني، ولا يحتاج حسابًا على الإنترنت.",
     downloadFor: "حمّل لنظام", download: "تحميل", allFiles: "ملفات أخرى", runsOn: "لأنظمة ويندوز وأندرويد ولينكس.",
     features: "ماذا يقدم", allScreens: "كل الصور", latest: "آخر الإصدارات", onGitHub: "كل الإصدارات على GitHub",
     screensLead: "مأخوذة من التطبيق نفسه بمحتواه الحقيقي. افتح أي صورة لتراها بحجمها الكامل.",
-    groupWatch: "ابحث وشاهد", groupMusic: "الموسيقى", groupLibrary: "مكتبتك", groupSettings: "الإعدادات",
     previous: "الصورة السابقة", next: "الصورة التالية", enlarge: "افتح الصورة بحجمها الكامل:", close: "إغلاق",
     computer: "الكمبيوتر", phone: "الهاتف", kind: "الجهاز", system: "النظام",
     getLead: "اختر نظامك. الملفات تأتي مباشرة من إصدارات المشروع على GitHub.",
@@ -65,6 +64,7 @@ export const TEXT = {
     arm64: "معظم الهواتف (arm64)", armv7: "الهواتف القديمة 32 بت", x64: "المحاكيات وأجهزة Chromebook", x86: "المحاكيات القديمة (x86)",
     appimage: "AppImage لمعظم التوزيعات", deb: "أوبونتو وديبيان ومينت", rpm: "فيدورا وopenSUSE",
     apple: "ماك وآيفون وآيباد", appleText: "الإصدارات الجديدة متوقفة لها حاليًا، وآخر إصدار شملها هو 0.8.1.", appleGo: "افتح 0.8.1",
+    license: "مفتوح المصدر", licenseText: "برخصة MIT: استخدم الكود وعدّله وانشره، بشرط أن يبقى معه نص الرخصة.", licenseGo: "الرخصة",
     appleNote: "لا يوجد إصدار جديد لهذا الجهاز. هذه ملفات الأجهزة الأخرى.",
     appFor: "Kurogane لنظام", install: "التثبيت", otherFiles: "ملفات أخرى", goodToKnow: "معلومات تفيدك",
     windowsStep1: "افتح الملف بعد اكتمال تحميله.", windowsStep2: "إن قال ويندوز إنه حمى جهازك، فاختر «مزيد من المعلومات» ثم «التشغيل على أي حال». يظهر هذا لأن التطبيق بلا شهادة مدفوعة.", windowsStep3: "أكمل خطوات التثبيت، ثم افتح Kurogane من قائمة ابدأ.",
@@ -80,7 +80,7 @@ export const TEXT = {
     appIcon: "أيقونة التطبيق", appIconText: "الأيقونة على ويندوز ولينكس وفي ملف التثبيت، من 512 بكسل حتى 32.",
     androidIcon: "أندرويد", androidIconText: "أيقونة المشغّل، والطبقات التي يجمعها أندرويد: العلامة والخلفية والعلامة بلون واحد للأيقونات ذات السمة.",
     tiles: "مربعات ويندوز", tilesText: "المربعات التي يستخدمها ويندوز في قائمة ابدأ وفي المتجر.",
-    marks: "العلامات", marksText: "يرسمها التطبيق خطوطًا، فتأخذ أي لون.",
+    marks: "العلامات", marksText: "قرص من أربع قطع، والفراغات بينها ترسم حرف K.",
     opening: "حركة الافتتاح", refreshMark: "اسحب للتحديث", replay: "أعد التشغيل",
     uiIcons: "أيقونات الواجهة", uiIconsText: "الأيقونات الـ%n التي يرسمها التطبيق، من MingCute (رخصة Apache-2.0). اضغط أيقونة لنسخ اسمها.",
     launcher: "المشغّل", round: "دائرية", foreground: "العلامة", background: "الخلفية", monochrome: "لون واحد",
@@ -90,44 +90,24 @@ export const TEXT = {
 
 /** What each version brought, in a line. A version not here shows the first line of its notes. */
 export const RELEASES = {
-  "1.4.1": { en: "Arabic titles from every provider, lighter TopCinema pages and steadier music", ar: "العناوين العربية من كل المصادر، وصفحات TopCinema أخف، وموسيقى أثبت" },
-  "1.4.0": { en: "Qissat Eshq, a provider of Turkish series, and the app's own controls for YouTube episodes", ar: "مصدر قصة عشق للمسلسلات التركية، وأزرار التطبيق نفسه لحلقات يوتيوب" },
-  "1.3.0": { en: "Sync through your own Google Drive, and a phone keyboard with suggestions", ar: "المزامنة عبر Google Drive الخاص بك، ولوحة مفاتيح للهاتف باقتراحات" },
-  "1.2.1": { en: "Home opens with content on screen, and TopCinema works again", ar: "الرئيسية تفتح ومحتواها ظاهر، وعاد TopCinema يعمل" },
-  "1.2.0": { en: "The app's own keyboard on Android, Sleep mode and redesigned episode lists", ar: "لوحة مفاتيح التطبيق على أندرويد، ووضع النوم، وقوائم حلقات بتصميم جديد" },
-  "1.1.0": { en: "A new icon, pull to refresh, and more YouTube music", ar: "أيقونة جديدة وسحب للتحديث وموسيقى يوتيوب أكثر" },
+  "2.0.0": { en: "A new symbol, search in every provider from Browse, and the player's buttons in one row", ar: "شعار جديد، وبحث في كل المصادر من صفحة التصفح، وأزرار المشغل في صف واحد على الكمبيوتر" },
+  "1.9.0": { en: "Two pages, Anime and Movies & TV, a tidier Library, and layouts for small phones", ar: "صفحتان: الأنمي، والأفلام والمسلسلات، ومكتبة أوضح، وتصميم يناسب الهواتف الصغيرة" },
+  "1.8.0": { en: "Skip is more accurate and covers more episodes, and more songs have lyrics", ar: "التخطي أدق ويشمل حلقات أكثر، وكلمات الأغاني متوفرة لأغانٍ أكثر" },
+  "1.7.0": { en: "Steadier search, full lyrics in the music island, and the MIT license", ar: "بحث أثبت، وكلمات الأغنية كاملة في جزيرة الموسيقى، ورخصة MIT" },
 };
 
 /** What the app does, each with the app's icon for it. */
 export const FEATURES = [
-  { icon: "play", en: ["Light from the scene", "The glow around the player takes the video's colours. Skip openings and endings, and each episode goes on where you left it."], ar: ["ضوء من المشهد نفسه", "الوهج حول المشغل يأخذ ألوان الفيديو. تخطَّ المقدمة والنهاية، وتكمل كل حلقة من حيث تركتها."] },
-  { icon: "search", en: ["One search, six providers", "A title found on several of them is one result, with a button for each."], ar: ["بحث واحد في ستة مصادر", "العمل الموجود في عدة مصادر نتيجة واحدة، وفيها زر لكل مصدر."] },
-  { icon: "music", en: ["Full songs, with lyrics", "Top songs, anime openings and endings, live radio and your own files."], ar: ["أغانٍ كاملة مع كلماتها", "أشهر الأغاني، ومقدمات الأنمي ونهاياته، وراديو مباشر، وملفاتك."] },
+  { icon: "play", en: ["Light from the scene", "The glow around the player takes the video's colours. Skip openings, endings and recaps, and go on where you left off."], ar: ["ضوء من المشهد نفسه", "الوهج حول المشغل يأخذ ألوان الفيديو. تخطَّ المقدمة والنهاية والملخص، وأكمل من حيث توقفت."] },
+  { icon: "search", en: ["One search, eight providers", "A title found on several of them is one result, with a button for each. Narrow it to Anime or to Movies & TV."], ar: ["بحث واحد في ثمانية مصادر", "العمل الموجود في عدة مصادر نتيجة واحدة، وفيها زر لكل مصدر. واحصر النتائج في الأنمي أو في الأفلام والمسلسلات."] },
+  { icon: "music", en: ["Full songs, with lyrics", "The words follow the song. Top songs, anime openings and endings, live radio and your own files."], ar: ["أغانٍ كاملة مع كلماتها", "الكلمات تتابع الأغنية. وفيه أشهر الأغاني، ومقدمات الأنمي ونهاياته، وراديو مباشر، وملفاتك."] },
   { icon: "download", en: ["Ready without a connection", "Download episodes, movies and songs where the source allows it, and play them all from one page."], ar: ["جاهز بلا إنترنت", "حمّل الحلقات والأفلام والأغاني من المصادر التي تسمح بذلك، وشغّلها كلها من صفحة واحدة."] },
 ];
 
-/** The pictures, by group. With three or more, the first is shown large. `phone` says whether a phone picture exists too. */
+/** The pictures. Each one has a computer (`d-`) and a phone (`p-`) copy in img/. */
 export const SCREENS = [
-  ["groupWatch", [
-    { id: "watch", phone: true, en: ["Player", "Cinematic light takes the colours of the scene"], ar: ["المشغل", "الضوء السينمائي يأخذ ألوان المشهد"] },
-    { id: "home", phone: true, en: ["Home", "A title for the day, what you were watching, and what's new"], ar: ["الرئيسية", "عمل مختار لليوم، وما كنت تشاهده، وكل جديد"] },
-    { id: "anime", phone: true, en: ["Title page", "The story, the score and every episode"], ar: ["صفحة العمل", "القصة والتقييم وكل الحلقات"] },
-    { id: "search", phone: false, en: ["Search", "Six providers in one search"], ar: ["البحث", "ستة مصادر في بحث واحد"] },
-    { id: "browse", phone: true, en: ["Browse", "By genre and type"], ar: ["التصفح", "حسب التصنيف والنوع"] },
-    { id: "schedule", phone: true, en: ["Schedule", "When the next episodes come out"], ar: ["المواعيد", "متى تصدر الحلقات القادمة"] },
-  ]],
-  ["groupMusic", [
-    { id: "music", phone: true, en: ["Music", "Full songs, anime themes and live radio"], ar: ["الموسيقى", "أغانٍ كاملة وأغاني أنمي وراديو مباشر"] },
-    { id: "nowplaying", phone: true, en: ["Now Playing", "The cover colours the whole window"], ar: ["يُشغَّل الآن", "ألوان الغلاف تملأ النافذة"] },
-  ]],
-  ["groupLibrary", [
-    { id: "favorites", phone: true, en: ["Favorites", "The titles you love"], ar: ["المفضلة", "الأعمال التي تحبها"] },
-    { id: "history", phone: true, en: ["History", "How far you got in each episode"], ar: ["السجل", "أين وصلت في كل حلقة"] },
-    { id: "watchlist", phone: true, en: ["Watchlist", "What you want to see next"], ar: ["قائمة المشاهدة", "ما تريد مشاهدته لاحقًا"] },
-    { id: "downloads", phone: false, en: ["Downloads", "Episodes and songs without a connection"], ar: ["التنزيلات", "حلقات وأغانٍ بلا إنترنت"] },
-  ]],
-  ["groupSettings", [
-    { id: "settings", phone: false, en: ["Settings", "Choose which providers are searched"], ar: ["الإعدادات", "اختر المصادر التي يشملها البحث"] },
-    { id: "home-light", phone: false, en: ["Light theme", "The same app in light colours"], ar: ["المظهر الفاتح", "التطبيق نفسه بألوان فاتحة"] },
-  ]],
+  { id: "home", en: ["Anime", "A title for the day, the latest episodes and what's new"], ar: ["الأنمي", "عمل مختار لليوم، وآخر الحلقات، وكل جديد"] },
+  { id: "movies", en: ["Movies & TV", "Films and series, with a button for each provider"], ar: ["الأفلام والمسلسلات", "أفلام ومسلسلات، وزر لكل مصدر"] },
+  { id: "browse", en: ["Browse", "By provider, genre and type"], ar: ["التصفح", "حسب المصدر والتصنيف والنوع"] },
+  { id: "music", en: ["Music", "Full songs, anime themes and live radio"], ar: ["الموسيقى", "أغانٍ كاملة وأغاني أنمي وراديو مباشر"] },
 ];
